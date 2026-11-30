@@ -1,15 +1,15 @@
 {
-  "version": "5.3",
-  "date": "2026-11-06",
+  "version": "5.4",
+  "date": "2026-11-30",
   "notes": {
     "nl": [
-      "Samsung Internet: duidelijke uitleg en knop om de app in Chrome te openen, zodat PDF versturen werkt"
+      "SPAQUE: kies Zone 1 en de zonegegevens, de zonekaart en de steekproefgroottes (ISO 2859-1) worden automatisch ingevuld"
     ],
     "fr": [
-      "Samsung Internet : explication claire et bouton pour ouvrir l’app dans Chrome, pour que l’envoi du PDF fonctionne"
+      "SPAQUE : choisissez Zone 1 et les données de zone, le plan de zone et les tailles d’échantillon (ISO 2859-1) sont remplis automatiquement"
     ],
     "en": [
-      "Samsung Internet: clear explanation and a button to open the app in Chrome, so sending the PDF works"
+      "SPAQUE: choose Zone 1 and the zone data, zone map and sample sizes (ISO 2859-1) are filled in automatically"
     ]
   }
 }

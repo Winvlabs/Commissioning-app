@@ -13,6 +13,23 @@
     { id: 'g4', n: 4, parts: [1, 3, 4, 5, 6], image: 'assets/ref-4.jpg' }
   ];
   const BASE = [['cs1', 2], ['cs2', 16], ['cs3', 7], ['cs4', 5], ['cs5', 2], ['cs6', 1]]; /* section key, number of rows */
+  /* Zone presets from the official SPAQUE report per zone: fixed zone data + ISO 2859-1 sample size and total quantity per check */
+  const ZONES = {
+    z1: { label: 'Zone 1', map: 'assets/spaque-zone1.jpg', fields: { project: 'SPAQUE', address: 'Rue-Tout-Faut, 7110 – La Louvière', zone: 'Zone 1', foundation: 'Concrete Blocs', power: '736,56 kWp', modules: '1188', tilt: '10°', azimuth: '+90° / -90°' },
+      qty: { c2_7: [80, 992], c2_8: [125, 1984], c2_9: [20, 124], c2_10: [80, 992], c2_11: [32, 248], c2_12: [20, 124], c2_13: [32, 248], c2_14: [80, 744], c3_6: [200, 4752], c3_7: [80, 1188] } }
+  };
+  const zone = () => ZONES[state.zoneId] || null;
+  const sampleOf = o => { const z = zone(); return z && o.key && z.qty[o.key] ? z.qty[o.key] : null; };
+  const sampleText = o => { const q = sampleOf(o); return q ? t('spSample', { s: q[0], n: q[1] }) : ''; };
+  function applyZone(id) {
+    const z = ZONES[id];
+    if (!z) { delete state.zoneId; save(); loadZoneMap(); renderAll(); return; }
+    const changed = Object.entries(z.fields).filter(([k, v]) => state[k] && state[k] !== v && !(k === 'project' && state[k]));
+    if (changed.length && !confirm(t('spZoneOverwrite', { z: z.label }))) return;
+    state.zoneId = id;
+    Object.entries(z.fields).forEach(([k, v]) => { if (k === 'project' && (state.project || '').trim()) return; state[k] = v; });
+    save(); loadZoneMap(); renderAll();
+  }
   const groupTitle = g => t('spRefPhoto', { n: g.n });
   const partName = n => t('p' + n);
 
@@ -43,10 +60,15 @@
   let logo = null; const refs = {};
   EDP.imageData('assets/edp-logo.jpg').then(d => { logo = d; });
   GROUPS.forEach(g => EDP.imageData(g.image).then(d => { refs[g.id] = d; }));
+  let zoneMap = null; const loadZoneMap = () => { zoneMap = null; const z = zone(); if (z) EDP.imageData(z.map).then(d => { zoneMap = d; }); };
 
   /* ---------- Info ---------- */
   function renderInfo() {
-    $('#infoFields').innerHTML = FIELDS.map(([id, key, kind]) => `<label>${esc(t(key))}${id === 'project' ? ' *' : ''}<input type="${kind}" data-save="${id}" ${id === 'project' ? 'id="projectField" required' : ''} value="${esc(state[id] || '')}"></label>`).join('');
+    const z = zone();
+    $('#infoFields').innerHTML = `<div class="sp-zone" style="grid-column:1/-1"><span class="sv-label">${esc(t('spZonePick'))}</span>
+        <div class="chips">${Object.entries(ZONES).map(([id, zz]) => `<button type="button" class="chip ${state.zoneId === id ? 'on' : ''}" data-zone="${id}">${esc(zz.label)}</button>`).join('')}<button type="button" class="chip ${!z ? 'on' : ''}" data-zone="">${esc(t('spZoneOther'))}</button></div>
+        ${z ? `<img class="sp-zone-map" src="${z.map}" alt="${esc(z.label)}"><p class="muted small">${esc(t('spZoneHint'))}</p>` : ''}</div>` + FIELDS.map(([id, key, kind]) => `<label>${esc(t(key))}${id === 'project' ? ' *' : ''}<input type="${kind}" data-save="${id}" ${id === 'project' ? 'id="projectField" required' : ''} value="${esc(state[id] || '')}"></label>`).join('');
+    $$('#infoFields [data-zone]').forEach(b => b.onclick = () => applyZone(b.dataset.zone));
     $$('#infoFields [data-save]').forEach(el => el.oninput = el.onchange = () => { state[el.dataset.save] = el.value; save(); });
     $('#observations').value = state.observations || '';
   }
@@ -92,6 +114,7 @@
       if (s !== cur) { cur = s; h += `<h3>${esc(s)}</h3>`; }
       h += `<div class="check ${o.status === 'NOK' ? 'nok' : ''}" data-id="${o.id}">
         <div class="rowtop"><span class="title editable" contenteditable="${editMode}">${esc(checkText(o))}</span>${editMode ? `<div class="qtools">${o.text && o.key ? `<button type="button" class="reset" title="${esc(t('resetText'))}">↺</button>` : ''}<button type="button" class="del" title="${esc(t('del'))}">×</button></div>` : ''}</div>
+        ${sampleOf(o) ? `<div class="sample-badge">🔍 ${esc(sampleText(o))}</div>` : ''}
         <div class="status">${['OK', 'NOK', 'N/A'].map(v => `<button type="button" data-v="${v}" class="${o.status === v ? 'sel ' + (v === 'OK' ? 'ok' : v === 'NOK' ? 'nok' : 'na') : ''}">${esc(t('st_' + v))}</button>`).join('')}</div>
         <textarea rows="2" placeholder="${esc(t('spRemark'))}">${esc(o.note)}</textarea>
         ${EDP.photoPicker()}
@@ -154,6 +177,7 @@
     page();
     doc.text('ISO 2859-1 · General Level II sampling', M, y, 8.5, 'normal', C.g); y += 8;
     FIELDS.forEach(([id, key]) => line(t(key), state[id]));
+    const z = zone(); if (z && zoneMap) { ensure(95); img(zoneMap, 90); }
     heading(t('pdfParts'));
     GROUPS.forEach(g => {
       ensure(30); doc.text(groupTitle(g), M, y, 10, 'bold', C.a); y += 6;
@@ -173,6 +197,7 @@
       lbl.forEach((ln, k) => doc.text(ln, M, y + k * 4, 9, 'bold', C.i));
       doc.text(o.status ? t('st_' + o.status) : t('notChecked'), 195, y, 9, 'bold', o.status === 'NOK' ? C.r : o.status ? C.ok : C.g, 'right');
       y += Math.max(8, lbl.length * 4 + 4);
+      if (sampleOf(o)) { doc.text(sampleText(o), M, y - 2, 8, 'normal', C.g); y += 4; }
       if (o.note) line(t('spRemark'), o.note);
       o.photos.forEach(p => { img(p.data); if (p.caption) line(t('photo'), p.caption); });
     });
@@ -184,7 +209,7 @@
     EDP.pdfFooter(doc);
     return doc.output();
   }
-  const pdfName = () => EDP.safeName(`SPAQUE_Inspection_${state.project || state.date || today()}.pdf`);
+  const pdfName = () => zone() ? EDP.safeName(`SPAQUE_Inspection_Report_${zone().label.replace(/\s+/g, '')}_${(state.date || today()).replace(/-/g, '')}.pdf`) : EDP.safeName(`SPAQUE_Inspection_${state.project || state.date || today()}.pdf`);
   function makePdf() {
     if (!(state.project || '').trim()) {
       toast(t('projectRequired'), 3500);
@@ -199,6 +224,7 @@
   $('#resetBtn').onclick = () => {
     if (!confirm(t('spConfirmNew'))) return;
     FIELDS.forEach(([id]) => delete state[id]); delete state.observations;
+    const z = zone(); if (z) Object.assign(state, z.fields); /* a new report for the same zone starts pre-filled */
     state.date = today(); GROUPS.forEach(g => state.groupPhotos[g.id] = []); state.extra = [];
     state.checks.forEach(o => { o.status = ''; o.note = ''; o.photos = []; });
     save(); renderAll();
@@ -206,7 +232,7 @@
 
   function renderAll() { renderInfo(); renderParts(); renderChecks(); renderOverview(); renderExtraPick(); $('#editToggle').textContent = editMode ? t('done') : t('spEditFields'); }
   I18N.onChange(renderAll);
-  renderAll();
+  loadZoneMap(); renderAll();
   EDP.initShell();
   EDPAuth.require().then(p => { if (p && p.full_name && !state.inspector) { state.inspector = p.full_name; save(); renderInfo(); } });
 })();
