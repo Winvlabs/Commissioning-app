@@ -1,90 +1,145 @@
-/* EDP Reports - SPAQUE Inspection Report */
+/* EDP Reports - SPAQUE Inspection Report
+   Opens on a zone choice (Zone 1, 2, 3, 6). Every zone has its own report draft (stored in IndexedDB, room for many photos),
+   pre-filled with the zone data, zone map, structure parts and ISO 2859-1 sample sizes from the official SPAQUE report per zone. */
 (() => {
   'use strict';
   const { t, esc, today, uid, toast } = EDP;
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-  const KEY = 'cr22';
+  const OLD_KEY = 'cr22';
+  const keyOf = zid => 'spaque-' + zid;
 
   const FIELDS = [['project', 'sp_project', 'text'], ['address', 'sp_address', 'text'], ['date', 'sp_date', 'date'], ['inspector', 'sp_inspector', 'text'], ['zone', 'sp_zone', 'text'], ['foundation', 'sp_foundation', 'text'], ['power', 'sp_power', 'text'], ['modules', 'sp_modules', 'text'], ['tilt', 'sp_tilt', 'text'], ['azimuth', 'sp_azimuth', 'text']];
-  const GROUPS = [
-    { id: 'g1', n: 1, parts: [2, 14, 15, 16], image: 'assets/ref-1.jpg' },
-    { id: 'g2', n: 2, parts: [7, 8, 9, 11, 12, 13], image: 'assets/ref-2.jpg' },
-    { id: 'g3', n: 3, parts: [10, 17, 18], image: 'assets/ref-3.jpg' },
-    { id: 'g4', n: 4, parts: [1, 3, 4, 5, 6], image: 'assets/ref-4.jpg' }
-  ];
-  const BASE = [['cs1', 2], ['cs2', 16], ['cs3', 7], ['cs4', 5], ['cs5', 2], ['cs6', 1]]; /* section key, number of rows */
-  /* Zone presets from the official SPAQUE report per zone: fixed zone data + ISO 2859-1 sample size and total quantity per check */
-  const ZONES = {
-    z1: { label: 'Zone 1', map: 'assets/spaque-zone1.jpg', fields: { project: 'SPAQUE', address: 'Rue-Tout-Faut, 7110 – La Louvière', zone: 'Zone 1', foundation: 'Concrete Blocs', power: '736,56 kWp', modules: '1188', tilt: '10°', azimuth: '+90° / -90°' },
-      qty: { c2_7: [80, 992], c2_8: [125, 1984], c2_9: [20, 124], c2_10: [80, 992], c2_11: [32, 248], c2_12: [20, 124], c2_13: [32, 248], c2_14: [80, 744], c3_6: [200, 4752], c3_7: [80, 1188] } }
-  };
-  const zone = () => ZONES[state.zoneId] || null;
-  const sampleOf = o => { const z = zone(); return z && o.key && z.qty[o.key] ? z.qty[o.key] : null; };
-  const sampleText = o => { const q = sampleOf(o); return q ? t('spSample', { s: q[0], n: q[1] }) : ''; };
-  function applyZone(id) {
-    const z = ZONES[id];
-    if (!z) { delete state.zoneId; save(); loadZoneMap(); renderAll(); return; }
-    const changed = Object.entries(z.fields).filter(([k, v]) => state[k] && state[k] !== v && !(k === 'project' && state[k]));
-    if (changed.length && !confirm(t('spZoneOverwrite', { z: z.label }))) return;
-    state.zoneId = id;
-    Object.entries(z.fields).forEach(([k, v]) => { if (k === 'project' && (state.project || '').trim()) return; state[k] = v; });
-    save(); loadZoneMap(); renderAll();
-  }
-  const groupTitle = g => t('spRefPhoto', { n: g.n });
-  const partName = n => t('p' + n);
 
-  /* ---------- State ---------- */
-  const state = EDP.load(KEY) || {};
-  state.groupPhotos ??= {}; state.checks ??= []; state.extra ??= [];
-  GROUPS.forEach(g => state.groupPhotos[g.id] ??= []);
-  if (!state.date) state.date = today();
-  function seed() {
-    let id = 1; const out = [];
-    BASE.forEach(([sec, n], si) => { for (let i = 1; i <= n; i++) out.push({ id: id++, key: `c${si + 1}_${i}`, sectionKey: sec, status: '', note: '', photos: [] }); });
-    return out;
-  }
-  if (!state.checks.length) state.checks = seed();
-  /* Migrate older drafts: English text -> translation key, single photo -> photo list */
-  state.checks.forEach(o => {
-    if (!o.key && o.text) { const k = I18N.keyFor(o.text, /^c\d_\d+$/); if (k) { o.key = k; delete o.text; } }
-    if (!o.sectionKey && o.section) { const k = I18N.keyFor(o.section, /^cs\d$/) || (o.section === 'Custom' ? 'spCustom' : null); if (k) { o.sectionKey = k; delete o.section; } }
-    o.photos ??= []; if (o.photo) { o.photos.push({ data: o.photo }); delete o.photo; }
-  });
+  /* ---------- Structure types ---------- */
+  const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  const TYPES = {
+    /* concrete blocks (zones 1, 2, 3) */
+    cb: {
+      techRef: 'assets/tech-ref.jpg',
+      groups: [
+        { id: 'g1', n: 1, parts: [2, 14, 15, 16], image: 'assets/ref-1.jpg' },
+        { id: 'g2', n: 2, parts: [7, 8, 9, 11, 12, 13], image: 'assets/ref-2.jpg' },
+        { id: 'g3', n: 3, parts: [10, 17, 18], image: 'assets/ref-3.jpg' },
+        { id: 'g4', n: 4, parts: [1, 3, 4, 5, 6], image: 'assets/ref-4.jpg' }],
+      part: n => t('p' + n),
+      checks: [['cs1', range(1, 2).map(i => 'c1_' + i)], ['cs2', range(1, 16).map(i => 'c2_' + i)], ['cs3', range(1, 7).map(i => 'c3_' + i)], ['cs4', range(1, 5).map(i => 'c4_' + i)], ['cs5', ['c5_1', 'c5_2']], ['cs6', ['c6_1']]]
+    },
+    /* ground screws / helical piles (zone 6) */
+    gs: {
+      techRef: 'assets/spaque-gs-parts.jpg',
+      groups: [{ id: 'g1', n: 1, parts: range(1, 19), image: 'assets/spaque-gs-parts.jpg' }],
+      part: n => t('gp' + n),
+      checks: [['cs1', ['g1_1', 'g1_2']], ['cs2', [...range(1, 6).map(i => 'c2_' + i), ...range(7, 20).map(i => 'g2_' + i)]], ['cs3', range(1, 7).map(i => 'c3_' + i)], ['cs4', range(1, 5).map(i => 'c4_' + i)], ['cs5', ['c5_1', 'c5_2']], ['cs6', ['c6_1']]]
+    }
+  };
+  const SITE = { project: 'SPAQUE', address: 'Rue-Tout-Faut, 7110 – La Louvière' };
+  const ZONES = {
+    z1: { label: 'Zone 1', type: 'cb', map: 'assets/spaque-zone1.jpg', fields: { ...SITE, zone: 'Zone 1', foundation: 'Concrete Blocs', power: '736,56 kWp', modules: '1188', tilt: '10°', azimuth: '+90° / -90°' },
+      qty: { c2_7: [80, 992], c2_8: [125, 1984], c2_9: [20, 124], c2_10: [80, 992], c2_11: [32, 248], c2_12: [20, 124], c2_13: [32, 248], c2_14: [80, 744], c3_6: [200, 4752], c3_7: [80, 1188] } },
+    z2: { label: 'Zone 2', type: 'cb', map: 'assets/spaque-zone2.jpg', fields: { ...SITE, zone: 'Zone 2', foundation: 'Concrete Blocs', power: '3281,04 kWp', modules: '5292', tilt: '10°', azimuth: '+90° / -90°' },
+      qty: { c2_7: [200, 4544], c2_8: [200, 9088], c2_9: [80, 568], c2_10: [200, 4544], c2_11: [80, 1136], c2_12: [80, 568], c2_13: [80, 1136], c2_14: [200, 3408], c3_6: [315, 21168], c3_7: [200, 5292] } },
+    z3: { label: 'Zone 3', type: 'cb', map: 'assets/spaque-zone3.jpg', fields: { ...SITE, zone: 'Zone 3', foundation: 'Concrete Blocs', power: '3883,68 kWp', modules: '6264', tilt: '10°', azimuth: '+90° / -90°' },
+      qty: { c2_7: [125, 2592], c2_8: [200, 5184], c2_9: [50, 324], c2_10: [125, 2592], c2_11: [80, 648], c2_12: [50, 324], c2_13: [80, 648], c2_14: [125, 1944], c3_6: [315, 12528], c3_7: [125, 3132] } },
+    z6: { label: 'Zone 6', type: 'gs', map: 'assets/spaque-zone6.jpg', fields: { ...SITE, zone: 'Zone 6', foundation: 'Ground Screws', power: '451,98 kWp', modules: '729', tilt: '12°', azimuth: '+32° / -32°' },
+      qty: { g2_7: [32, 156], g2_8: [50, 468], g2_9: [32, 156], g2_10: [50, 468], g2_11: [13, 78], g2_12: [32, 156], g2_13: [32, 156], g2_14: [50, 312], g2_15: [80, 936], g2_16: [8, 48], g2_17: [20, 96], g2_18: [0, 24], g2_19: [0, 12], c3_6: [125, 2916], c3_7: [80, 729] } }
+  };
+
+  /* ---------- State of the open zone ---------- */
+  let zid = null, state = null, saveTimer = null;
+  const Z = () => ZONES[zid], TY = () => TYPES[Z().type], GROUPS = () => TY().groups;
+  const save = () => { clearTimeout(saveTimer); const k = keyOf(zid), s = state; saveTimer = setTimeout(() => EDP.bigSave(k, s), 250); };
+  const sampleOf = o => (o.key && Z().qty[o.key]) || null;
+  const sampleText = o => { const q = sampleOf(o); return !q ? '' : q[0] ? t('spSample', { s: q[0], n: q[1] }) : t('spQty', { n: q[1] }); };
+  const groupTitle = g => GROUPS().length > 1 ? t('spRefPhoto', { n: g.n }) : t('spStructure');
+  const partName = n => TY().part(n);
   const checkText = o => o.text || t(o.key);
   const checkSection = o => o.sectionKey ? t(o.sectionKey) : (o.section || t('spCustom'));
-  const save = () => EDP.safeSave(KEY, state);
+  function seedChecks() {
+    let id = 1; const out = [];
+    TY().checks.forEach(([sec, keys]) => keys.forEach(k => out.push({ id: id++, key: k, sectionKey: sec, status: '', note: '', photos: [] })));
+    return out;
+  }
+  function prepare(s) {
+    s = s || {};
+    s.groupPhotos ??= {}; s.checks ??= []; s.extra ??= [];
+    GROUPS().forEach(g => s.groupPhotos[g.id] ??= []);
+    if (!s.checks.length) s.checks = seedChecks();
+    Object.entries(Z().fields).forEach(([k, v]) => { if (!(s[k] || '').trim()) s[k] = v; });
+    if (!s.date) s.date = today();
+    /* older drafts: English text -> translation key, single photo -> photo list */
+    s.checks.forEach(o => {
+      if (!o.key && o.text) { const k = I18N.keyFor(o.text, /^[cg]\d_\d+$/); if (k) { o.key = k; delete o.text; } }
+      if (!o.sectionKey && o.section) { const k = I18N.keyFor(o.section, /^cs\d$/) || (o.section === 'Custom' ? 'spCustom' : null); if (k) { o.sectionKey = k; delete o.section; } }
+      o.photos ??= []; if (o.photo) { o.photos.push({ data: o.photo }); delete o.photo; }
+    });
+    return s;
+  }
+  /* The report used to be one draft in localStorage: move it to its zone (once) and free the space */
+  async function migrateOld() {
+    const old = EDP.load(OLD_KEY); if (!old) return;
+    const id = ZONES[old.zoneId] ? old.zoneId : 'z1';
+    try { if (!(await EDP.bigLoad(keyOf(id)))) { delete old.zoneId; await EDP.bigSave(keyOf(id), old); } localStorage.removeItem(OLD_KEY); } catch (e) {}
+  }
 
-  /* Convert any older uncompressed/PNG photos so they appear in the PDF */
-  const allPhotos = () => [...GROUPS.flatMap(g => state.groupPhotos[g.id].map(p => p.photo)), ...state.checks.flatMap(o => o.photos.map(p => p.data)), ...state.extra.map(p => p.photo)];
-  allPhotos().forEach(d => EDP.ensureJpeg(d));
-  let logo = null; const refs = {};
+  let logo = null, me = null; const imgs = {};
+  const imageOnce = src => imgs[src] || (imgs[src] = EDP.imageData(src));
+  const imgSync = {}; const want = src => imageOnce(src).then(d => { imgSync[src] = d; });
   EDP.imageData('assets/edp-logo.jpg').then(d => { logo = d; });
-  GROUPS.forEach(g => EDP.imageData(g.image).then(d => { refs[g.id] = d; }));
-  let zoneMap = null; const loadZoneMap = () => { zoneMap = null; const z = zone(); if (z) EDP.imageData(z.map).then(d => { zoneMap = d; }); };
+
+  /* ---------- Zone choice ---------- */
+  async function showZones() {
+    zid = null; state = null;
+    document.body.classList.add('zone-pick');
+    $('#zoneView').classList.remove('hidden'); $('#reportView').classList.add('hidden'); $('#actions').classList.add('hidden');
+    $('#appTitle').textContent = 'SPAQUE'; $('#saveStatus').textContent = t('tileSpaqueTitle');
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    const drafts = await Promise.all(Object.keys(ZONES).map(id => EDP.bigLoad(keyOf(id)).catch(() => null)));
+    $('#zoneTiles').innerHTML = Object.entries(ZONES).map(([id, z], i) => {
+      const d = drafts[i], done = d && d.checks ? d.checks.filter(o => o.status).length : 0, total = d && d.checks ? d.checks.length : 0;
+      const status = done ? t('spZoneProgress', { n: done, t: total }) : d ? t('spZoneStarted') : t('spZoneNotStarted');
+      return `<button type="button" class="zone-tile" data-zone="${id}"><img src="${z.map}" alt=""><span class="zt-body"><strong>${esc(z.label)}</strong>
+        <small>${esc(z.fields.foundation)} · ${esc(z.fields.power)} · ${esc(z.fields.modules)} ${esc(t('spModulesShort'))}</small>
+        <em class="${done ? 'busy' : ''}">${esc(status)}</em></span></button>`;
+    }).join('');
+    $$('#zoneTiles [data-zone]').forEach(b => b.onclick = () => openZone(b.dataset.zone));
+    window.scrollTo(0, 0);
+  }
+  async function openZone(id) {
+    const loaded = await EDP.bigLoad(keyOf(id)).catch(() => null);
+    zid = id; state = prepare(loaded);
+    if (me && me.full_name && !state.inspector) state.inspector = me.full_name;
+    save();
+    GROUPS().forEach(g => want(g.image)); want(Z().map);
+    allPhotos().forEach(d => EDP.ensureJpeg(d));
+    document.body.classList.remove('zone-pick');
+    $('#zoneView').classList.add('hidden'); $('#reportView').classList.remove('hidden'); $('#actions').classList.remove('hidden');
+    $('#appTitle').textContent = 'SPAQUE · ' + Z().label;
+    if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+    editMode = false; selectTab('info'); renderAll();
+  }
+  $('#backLink').onclick = e => { if (zid) { e.preventDefault(); showZones(); } };
 
   /* ---------- Info ---------- */
   function renderInfo() {
-    const z = zone();
-    $('#infoFields').innerHTML = `<div class="sp-zone" style="grid-column:1/-1"><span class="sv-label">${esc(t('spZonePick'))}</span>
-        <div class="chips">${Object.entries(ZONES).map(([id, zz]) => `<button type="button" class="chip ${state.zoneId === id ? 'on' : ''}" data-zone="${id}">${esc(zz.label)}</button>`).join('')}</div>
-        ${z ? `<img class="sp-zone-map" src="${z.map}" alt="${esc(z.label)}"><p class="muted small">${esc(t('spZoneHint'))}</p>` : ''}</div>` + FIELDS.map(([id, key, kind]) => `<label>${esc(t(key))}${id === 'project' ? ' *' : ''}<input type="${kind}" data-save="${id}" ${id === 'project' ? 'id="projectField" required' : ''} value="${esc(state[id] || '')}"></label>`).join('');
-    $$('#infoFields [data-zone]').forEach(b => b.onclick = () => { if (b.dataset.zone !== state.zoneId) applyZone(b.dataset.zone); });
-    $$('#infoFields [data-save]').forEach(el => el.oninput = el.onchange = () => { state[el.dataset.save] = el.value; save(); });
+    const z = Z();
+    $('#zoneMap').innerHTML = `<img class="sp-zone-map" src="${z.map}" alt="${esc(z.label)}"><p class="muted small">${esc(t('spZoneHint'))}</p>`;
+    $('#techRef').src = TY().techRef;
+    $('#infoFields').innerHTML = FIELDS.map(([id, key, kind]) => `<label>${esc(t(key))}${id === 'project' ? ' *' : ''}<input type="${kind}" data-save="${id}" ${id === 'project' ? 'id="projectField" required' : ''} value="${esc(state[id] || '')}"></label>`).join('');
+    $$('#infoFields [data-save]').forEach(el => el.oninput = el.onchange = () => { state[el.dataset.save] = el.value; el.classList.remove('invalid'); save(); });
     $('#observations').value = state.observations || '';
   }
   $('#observations').oninput = e => { state.observations = e.target.value; save(); };
 
   /* ---------- Tabs ---------- */
-  $$('.tab').forEach(b => b.onclick = () => {
+  function selectTab(id) {
     $$('.tab,.panel').forEach(x => x.classList.remove('active'));
-    b.classList.add('active'); $('#' + b.dataset.tab).classList.add('active');
-    if (b.dataset.tab === 'photos') renderOverview();
-    window.scrollTo(0, 0);
-  });
+    $(`.tab[data-tab="${id}"]`).classList.add('active'); $('#' + id).classList.add('active');
+  }
+  $$('.tab').forEach(b => b.onclick = () => { selectTab(b.dataset.tab); if (b.dataset.tab === 'photos') renderOverview(); window.scrollTo(0, 0); });
 
   /* ---------- Parts ---------- */
   function renderParts() {
-    $('#partGroups').innerHTML = GROUPS.map(g => {
+    $('#partGroups').innerHTML = GROUPS().map(g => {
       const photos = state.groupPhotos[g.id];
       return `<section class="assembly-group" data-group="${g.id}"><h3>${esc(groupTitle(g))}</h3>
         <img class="assembly-ref" src="${g.image}" alt="${esc(groupTitle(g))}">
@@ -123,16 +178,17 @@
     $('#checkList').innerHTML = h;
     $$('#checkList .check').forEach(c => {
       const o = state.checks.find(x => String(x.id) === c.dataset.id);
-      c.querySelectorAll('.status button').forEach(b => b.onclick = () => { o.status = o.status === b.dataset.v ? '' : b.dataset.v; save(); renderChecks(); });
+      c.querySelectorAll('.status button').forEach(b => b.onclick = () => { o.status = o.status === b.dataset.v ? '' : b.dataset.v; save(); keep(renderChecks); });
       c.querySelector('textarea').oninput = e => { o.note = e.target.value; save(); };
       const ed = c.querySelector('.editable');
       ed.oninput = () => { const v = ed.innerText.trim(); if (v && v !== t(o.key)) o.text = v; else delete o.text; save(); };
-      EDP.bindPicker(c, async added => { o.photos.push(...added.map(p => ({ data: p.data }))); save(); renderChecks(); });
-      c.querySelectorAll('.photo').forEach(p => { const k = Number(p.dataset.index); p.querySelector('.x').onclick = () => { o.photos.splice(k, 1); save(); renderChecks(); }; p.querySelector('.ed').onclick = () => EDP.editPhoto(o.photos[k].data, d => { o.photos[k].data = d; save(); renderChecks(); }); });
+      EDP.bindPicker(c, async added => { o.photos.push(...added.map(p => ({ data: p.data }))); save(); keep(renderChecks); });
+      c.querySelectorAll('.photo').forEach(p => { const k = Number(p.dataset.index); p.querySelector('.x').onclick = () => { o.photos.splice(k, 1); save(); keep(renderChecks); }; p.querySelector('.ed').onclick = () => EDP.editPhoto(o.photos[k].data, d => { o.photos[k].data = d; save(); keep(renderChecks); }); });
       const r = c.querySelector('.reset'); if (r) r.onclick = () => { delete o.text; save(); renderChecks(); };
       const d = c.querySelector('.del'); if (d) d.onclick = () => { if (confirm(t('deleteQuestion'))) { state.checks = state.checks.filter(x => x !== o); save(); renderChecks(); } };
     });
   }
+  const keep = fn => { const y = window.scrollY; fn(); window.scrollTo(0, y); };
   $('#editToggle').onclick = () => { editMode = !editMode; $('#editToggle').textContent = editMode ? t('done') : t('spEditFields'); renderChecks(); };
   $('#addCheck').onclick = () => {
     const sec = prompt(t('spNewSection'), t('spCustom')); if (sec === null) return;
@@ -145,9 +201,10 @@
   };
 
   /* ---------- Photo overview ---------- */
+  const allPhotos = () => [...GROUPS().flatMap(g => state.groupPhotos[g.id].map(p => p.photo)), ...state.checks.flatMap(o => o.photos.map(p => p.data)), ...state.extra.map(p => p.photo)];
   function overviewItems() {
     const arr = [];
-    GROUPS.forEach(g => state.groupPhotos[g.id].forEach(o => arr.push({ label: `${groupTitle(g)} · ${g.parts.join(', ')}`, photo: o.photo, obj: o, field: 'note' })));
+    GROUPS().forEach(g => state.groupPhotos[g.id].forEach(o => arr.push({ label: `${groupTitle(g)} · ${g.parts.join(', ')}`, photo: o.photo, obj: o, field: 'note' })));
     state.checks.forEach(o => o.photos.forEach(p => arr.push({ label: checkText(o), photo: p.data, obj: p, field: 'caption' })));
     state.extra.forEach(o => arr.push({ label: t('spExtraLabel'), photo: o.photo, obj: o, field: 'note', extra: true }));
     return arr;
@@ -166,7 +223,7 @@
 
   /* ---------- PDF ---------- */
   function pdfBlob() {
-    const title = t('tileSpaqueTitle'), doc = new TinyPDF({ title });
+    const title = t('tileSpaqueTitle') + ' – ' + Z().label, doc = new TinyPDF({ title });
     const C = { n: '#272e3b', a: '#14a9bb', i: '#17212b', g: '#5f6c78', l: '#d9e1e7', r: '#b42318', ok: '#1f7a3d' }, M = 15;
     let y = 0;
     const page = () => { EDP.pdfHeader(doc, title, logo); y = 34; };
@@ -177,11 +234,11 @@
     page();
     doc.text('ISO 2859-1 · General Level II sampling', M, y, 8.5, 'normal', C.g); y += 8;
     FIELDS.forEach(([id, key]) => line(t(key), state[id]));
-    const z = zone(); if (z && zoneMap) { ensure(95); img(zoneMap, 90); }
+    if (imgSync[Z().map]) img(imgSync[Z().map], 90);
     heading(t('pdfParts'));
-    GROUPS.forEach(g => {
+    GROUPS().forEach(g => {
       ensure(30); doc.text(groupTitle(g), M, y, 10, 'bold', C.a); y += 6;
-      if (refs[g.id]) img(refs[g.id], 70);
+      if (imgSync[g.image]) img(imgSync[g.image], GROUPS().length > 1 ? 70 : 120);
       g.parts.forEach(n => line(String(n), partName(n)));
       state.groupPhotos[g.id].forEach((o, i) => { ensure(12); doc.text(t('spSitePhoto', { n: i + 1 }), M, y, 8, 'bold', C.g); y += 5; img(o.photo); if (o.note) line(t('pdfPhotoRemark'), o.note); });
       y += 3;
@@ -192,7 +249,7 @@
       const s = checkSection(o);
       if (s !== sec) { sec = s; ensure(28); doc.text(s, M, y, 10, 'bold', C.a); y += 7; }
       const lbl = doc.wrap(checkText(o), 140, 9);
-      ensure(lbl.length * 4 + 8);
+      ensure(lbl.length * 4 + 12);
       doc.line(M, y - 4, 195, y - 4, C.l, .25);
       lbl.forEach((ln, k) => doc.text(ln, M, y + k * 4, 9, 'bold', C.i));
       doc.text(o.status ? t('st_' + o.status) : t('notChecked'), 195, y, 9, 'bold', o.status === 'NOK' ? C.r : o.status ? C.ok : C.g, 'right');
@@ -209,32 +266,36 @@
     EDP.pdfFooter(doc);
     return doc.output();
   }
-  const pdfName = () => zone() ? EDP.safeName(`SPAQUE_Inspection_Report_${zone().label.replace(/\s+/g, '')}_${(state.date || today()).replace(/-/g, '')}.pdf`) : EDP.safeName(`SPAQUE_Inspection_${state.project || state.date || today()}.pdf`);
+  const pdfName = () => EDP.safeName(`SPAQUE_Inspection_Report_${Z().label.replace(/\s+/g, '')}_${(state.date || today()).replace(/-/g, '')}.pdf`);
   function makePdf() {
     if (!(state.project || '').trim()) {
-      toast(t('projectRequired'), 3500);
-      $$('.tab,.panel').forEach(x => x.classList.remove('active')); $('[data-tab=info]').classList.add('active'); $('#info').classList.add('active');
+      toast(t('projectRequired'), 3500); selectTab('info');
       const f = $('#projectField'); if (f) { f.classList.add('invalid'); f.focus(); }
       return null;
     }
     try { return pdfBlob(); } catch (e) { console.error(e); toast(t('pdfFailed')); return null; }
   }
   $('#pdfBtn').onclick = () => { const b = makePdf(); if (b) EDP.download(b, pdfName()); };
-  $('#shareBtn').onclick = () => { const b = makePdf(); if (b) EDP.deliver(b, pdfName(), t('tileSpaqueTitle')).catch(e => { if (e && e.name !== 'AbortError') EDP.download(b, pdfName()); else toast(t('sharingCancelled')); }); };
+  $('#shareBtn').onclick = () => { const b = makePdf(); if (b) EDP.deliver(b, pdfName(), t('tileSpaqueTitle') + ' – ' + Z().label).catch(e => { if (e && e.name !== 'AbortError') EDP.download(b, pdfName()); else toast(t('sharingCancelled')); }); };
   $('#resetBtn').onclick = () => {
     if (!confirm(t('spConfirmNew'))) return;
     FIELDS.forEach(([id]) => delete state[id]); delete state.observations;
-    const z = zone(); if (z) Object.assign(state, z.fields); /* a new report for the same zone starts pre-filled */
-    state.date = today(); GROUPS.forEach(g => state.groupPhotos[g.id] = []); state.extra = [];
+    GROUPS().forEach(g => state.groupPhotos[g.id] = []); state.extra = [];
     state.checks.forEach(o => { o.status = ''; o.note = ''; o.photos = []; });
+    prepare(state); if (me && me.full_name) state.inspector = me.full_name;
     save(); renderAll();
   };
 
-  function renderAll() { renderInfo(); renderParts(); renderChecks(); renderOverview(); renderExtraPick(); $('#editToggle').textContent = editMode ? t('done') : t('spEditFields'); }
+  function renderAll() {
+    if (!zid) { showZones(); return; }
+    renderInfo(); renderParts(); renderChecks(); renderOverview(); renderExtraPick(); $('#editToggle').textContent = editMode ? t('done') : t('spEditFields');
+  }
   I18N.onChange(renderAll);
-  /* Only one zone so far: a report without a zone starts as Zone 1 */
-  if (!state.zoneId && !(state.zone || '').trim()) { state.zoneId = 'z1'; Object.entries(ZONES.z1.fields).forEach(([k, v]) => { if (!(state[k] || '').trim()) state[k] = v; }); save(); }
-  loadZoneMap(); renderAll();
   EDP.initShell();
-  EDPAuth.require().then(p => { if (p && p.full_name && !state.inspector) { state.inspector = p.full_name; save(); renderInfo(); } });
+  (async () => {
+    await migrateOld();
+    const h = location.hash.slice(1);
+    if (ZONES[h]) openZone(h); else showZones();
+  })();
+  EDPAuth.require().then(p => { me = p; if (zid && p && p.full_name && !state.inspector) { state.inspector = p.full_name; save(); renderInfo(); } });
 })();

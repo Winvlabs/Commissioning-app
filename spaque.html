@@ -14,14 +14,23 @@
 </head>
 <body>
 <header class="app">
-  <a class="icon" href="index.html#projects" data-i18n-title="back">←</a>
+  <a class="icon" id="backLink" href="index.html#projects" data-i18n-title="back">←</a>
   <img class="logo" src="assets/edp-logo.jpg" alt="EDP">
-  <div class="titles"><strong>SPAQUE</strong><small id="saveStatus" data-i18n="ready">Ready</small></div>
+  <div class="titles"><strong id="appTitle">SPAQUE</strong><small id="saveStatus" data-i18n="ready">Ready</small></div>
   <div id="langSwitch" class="lang-switch"></div>
   <button id="installBtn" class="icon" data-i18n-title="install">↓</button>
 </header>
 
 <main>
+  <section id="zoneView" class="hidden">
+    <div class="hero">
+      <p class="eyebrow">SPAQUE · LA LOUVIÈRE</p>
+      <h1 data-i18n="spZoneTitle">Choose a zone</h1>
+      <p data-i18n="spZoneIntro"></p>
+    </div>
+    <div id="zoneTiles" class="zone-tiles"></div>
+  </section>
+  <div id="reportView" class="hidden">
   <nav class="tabs">
     <button class="tab active" data-tab="info" data-i18n="tabInfo">Info</button>
     <button class="tab" data-tab="parts" data-i18n="tabParts">Onderdelen</button>
@@ -34,11 +43,12 @@
     <div class="card">
       <h2 data-i18n="spInfoTitle">Inspectiegegevens</h2>
       <div class="iso"><strong data-i18n="spNorm">Toepasselijke norm:</strong> ISO 2859-1 · General Level II sampling</div>
+      <div id="zoneMap" class="sp-zone" style="margin-top:12px"></div>
       <div id="infoFields" class="grid" style="margin-top:12px"></div>
     </div>
     <div class="card">
       <h2 data-i18n="spTechRef">Technische referentie</h2>
-      <img class="refimg" src="assets/tech-ref.jpg" data-i18n-alt="spTechRefAlt" alt="">
+      <img class="refimg" id="techRef" src="assets/tech-ref.jpg" data-i18n-alt="spTechRefAlt" alt="">
     </div>
   </section>
 
@@ -68,10 +78,11 @@
     <div class="card"><h2 data-i18n="completion">Afronding</h2><p class="muted" data-i18n="spFinishText"></p></div>
     <div class="privacy"><strong data-i18n="privacyTitle">Privé</strong><span data-i18n="privacyText"></span></div>
   </section>
-  <p class="footer">EDP Reports v5.5 · SPAQUE</p>
+  </div>
+  <p class="footer">EDP Reports v5.6 · SPAQUE</p>
 </main>
 
-<div class="actions">
+<div class="actions hidden" id="actions">
   <button class="secondary" id="resetBtn" data-i18n="newReport">Nieuw</button>
   <button class="secondary" id="pdfBtn" data-i18n="downloadPdf">PDF downloaden</button>
   <button class="primary" id="shareBtn" data-i18n="sendPdf">PDF versturen ↗</button>
