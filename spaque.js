@@ -34,13 +34,13 @@
   };
   const SITE = { project: 'SPAQUE', address: 'Rue-Tout-Faut, 7110 – La Louvière' };
   const ZONES = {
-    z1: { label: 'Zone 1', type: 'cb', map: 'assets/spaque-zone1.jpg', fields: { ...SITE, zone: 'Zone 1', foundation: 'Concrete Blocs', power: '736,56 kWp', modules: '1188', tilt: '10°', azimuth: '+90° / -90°' },
+    z1: { label: 'Zone 1', rows: 9, type: 'cb', map: 'assets/spaque-zone1.jpg', fields: { ...SITE, zone: 'Zone 1', foundation: 'Concrete Blocs', power: '736,56 kWp', modules: '1188', tilt: '10°', azimuth: '+90° / -90°' },
       qty: { c2_7: [80, 992], c2_8: [125, 1984], c2_9: [20, 124], c2_10: [80, 992], c2_11: [32, 248], c2_12: [20, 124], c2_13: [32, 248], c2_14: [80, 744], c3_6: [200, 4752], c3_7: [80, 1188] } },
-    z2: { label: 'Zone 2', type: 'cb', map: 'assets/spaque-zone2.jpg', fields: { ...SITE, zone: 'Zone 2', foundation: 'Concrete Blocs', power: '3281,04 kWp', modules: '5292', tilt: '10°', azimuth: '+90° / -90°' },
+    z2: { label: 'Zone 2', rows: 10, type: 'cb', map: 'assets/spaque-zone2.jpg', fields: { ...SITE, zone: 'Zone 2', foundation: 'Concrete Blocs', power: '3281,04 kWp', modules: '5292', tilt: '10°', azimuth: '+90° / -90°' },
       qty: { c2_7: [200, 4544], c2_8: [200, 9088], c2_9: [80, 568], c2_10: [200, 4544], c2_11: [80, 1136], c2_12: [80, 568], c2_13: [80, 1136], c2_14: [200, 3408], c3_6: [315, 21168], c3_7: [200, 5292] } },
-    z3: { label: 'Zone 3', type: 'cb', map: 'assets/spaque-zone3.jpg', fields: { ...SITE, zone: 'Zone 3', foundation: 'Concrete Blocs', power: '3883,68 kWp', modules: '6264', tilt: '10°', azimuth: '+90° / -90°' },
+    z3: { label: 'Zone 3', rows: 21, type: 'cb', map: 'assets/spaque-zone3.jpg', fields: { ...SITE, zone: 'Zone 3', foundation: 'Concrete Blocs', power: '3883,68 kWp', modules: '6264', tilt: '10°', azimuth: '+90° / -90°' },
       qty: { c2_7: [125, 2592], c2_8: [200, 5184], c2_9: [50, 324], c2_10: [125, 2592], c2_11: [80, 648], c2_12: [50, 324], c2_13: [80, 648], c2_14: [125, 1944], c3_6: [315, 12528], c3_7: [125, 3132] } },
-    z6: { label: 'Zone 6', type: 'gs', map: 'assets/spaque-zone6.jpg', fields: { ...SITE, zone: 'Zone 6', foundation: 'Ground Screws', power: '451,98 kWp', modules: '729', tilt: '12°', azimuth: '+32° / -32°' },
+    z6: { label: 'Zone 6', rows: 2, type: 'gs', map: 'assets/spaque-zone6.jpg', fields: { ...SITE, zone: 'Zone 6', foundation: 'Ground Screws', power: '451,98 kWp', modules: '729', tilt: '12°', azimuth: '+32° / -32°' },
       qty: { g2_7: [32, 156], g2_8: [50, 468], g2_9: [32, 156], g2_10: [50, 468], g2_11: [13, 78], g2_12: [32, 156], g2_13: [32, 156], g2_14: [50, 312], g2_15: [80, 936], g2_16: [8, 48], g2_17: [20, 96], g2_18: [0, 24], g2_19: [0, 12], c3_6: [125, 2916], c3_7: [80, 729] } }
   };
 
@@ -53,10 +53,23 @@
   const groupTitle = g => GROUPS().length > 1 ? t('spRefPhoto', { n: g.n }) : t('spStructure');
   const partName = n => TY().part(n);
   const checkText = o => o.text || t(o.key);
+  /* Results per inspected row R1…Rn, like the columns of the paper report: '' → ✓ → ✗ → – → '' */
+  const CYCLE = { '': 'ok', ok: 'nok', nok: 'na', na: '' }, SYM = { ok: '✓', nok: '✗', na: '–', '': '' };
+  function statusFromRows(o) {
+    const r = o.rows; if (r.some(v => v === 'nok')) return 'NOK';
+    if (r.every(v => v)) return r.every(v => v === 'na') ? 'N/A' : 'OK';
+    return r.some(v => v) ? '' : o.status;
+  }
+  /* ID numbers like the paper report: section.row (2.7, 2.8 …) */
+  function numbering() {
+    const ids = new Map(); let sec = null, si = 0, ri = 0;
+    state.checks.forEach(o => { const s = checkSection(o); if (s !== sec) { sec = s; si++; ri = 0; } ids.set(o, `${si}.${++ri}`); });
+    return ids;
+  }
   const checkSection = o => o.sectionKey ? t(o.sectionKey) : (o.section || t('spCustom'));
   function seedChecks() {
     let id = 1; const out = [];
-    TY().checks.forEach(([sec, keys]) => keys.forEach(k => out.push({ id: id++, key: k, sectionKey: sec, status: '', note: '', photos: [] })));
+    TY().checks.forEach(([sec, keys]) => keys.forEach(k => out.push({ id: id++, key: k, sectionKey: sec, status: '', note: '', photos: [], rows: [] })));
     return out;
   }
   function prepare(s) {
@@ -71,6 +84,7 @@
       if (!o.key && o.text) { const k = I18N.keyFor(o.text, /^[cg]\d_\d+$/); if (k) { o.key = k; delete o.text; } }
       if (!o.sectionKey && o.section) { const k = I18N.keyFor(o.section, /^cs\d$/) || (o.section === 'Custom' ? 'spCustom' : null); if (k) { o.sectionKey = k; delete o.section; } }
       o.photos ??= []; if (o.photo) { o.photos.push({ data: o.photo }); delete o.photo; }
+      o.rows = Array.from({ length: Z().rows }, (_, i) => (o.rows || [])[i] || '');
     });
     return s;
   }
@@ -170,6 +184,8 @@
       h += `<div class="check ${o.status === 'NOK' ? 'nok' : ''}" data-id="${o.id}">
         <div class="rowtop"><span class="title editable" contenteditable="${editMode}">${esc(checkText(o))}</span>${editMode ? `<div class="qtools">${o.text && o.key ? `<button type="button" class="reset" title="${esc(t('resetText'))}">↺</button>` : ''}<button type="button" class="del" title="${esc(t('del'))}">×</button></div>` : ''}</div>
         ${sampleOf(o) ? `<div class="sample-badge">🔍 ${esc(sampleText(o))}</div>` : ''}
+        <div class="rows"><div class="rows-head"><span>${esc(t('spRows'))}</span><button type="button" class="link allok">${esc(t('spRowsAllOk'))}</button></div>
+          <div class="rows-grid">${o.rows.map((v, i) => `<button type="button" class="rc ${v}" data-r="${i}"><small>R${i + 1}</small><b>${SYM[v]}</b></button>`).join('')}</div></div>
         <div class="status">${['OK', 'NOK', 'N/A'].map(v => `<button type="button" data-v="${v}" class="${o.status === v ? 'sel ' + (v === 'OK' ? 'ok' : v === 'NOK' ? 'nok' : 'na') : ''}">${esc(t('st_' + v))}</button>`).join('')}</div>
         <textarea rows="2" placeholder="${esc(t('spRemark'))}">${esc(o.note)}</textarea>
         ${EDP.photoPicker()}
@@ -179,6 +195,8 @@
     $$('#checkList .check').forEach(c => {
       const o = state.checks.find(x => String(x.id) === c.dataset.id);
       c.querySelectorAll('.status button').forEach(b => b.onclick = () => { o.status = o.status === b.dataset.v ? '' : b.dataset.v; save(); keep(renderChecks); });
+      c.querySelectorAll('.rc').forEach(b => b.onclick = () => { const i = Number(b.dataset.r); o.rows[i] = CYCLE[o.rows[i]]; o.status = statusFromRows(o); save(); keep(renderChecks); });
+      c.querySelector('.allok').onclick = () => { o.rows = o.rows.map(v => v || 'ok'); o.status = statusFromRows(o); save(); keep(renderChecks); };
       c.querySelector('textarea').oninput = e => { o.note = e.target.value; save(); };
       const ed = c.querySelector('.editable');
       ed.oninput = () => { const v = ed.innerText.trim(); if (v && v !== t(o.key)) o.text = v; else delete o.text; save(); };
@@ -244,20 +262,61 @@
       y += 3;
     });
     heading(t('pdfChecklist'));
-    let sec = null;
-    state.checks.forEach(o => {
-      const s = checkSection(o);
-      if (s !== sec) { sec = s; ensure(28); doc.text(s, M, y, 10, 'bold', C.a); y += 7; }
-      const lbl = doc.wrap(checkText(o), 140, 9);
-      ensure(lbl.length * 4 + 12);
-      doc.line(M, y - 4, 195, y - 4, C.l, .25);
-      lbl.forEach((ln, k) => doc.text(ln, M, y + k * 4, 9, 'bold', C.i));
-      doc.text(o.status ? t('st_' + o.status) : t('notChecked'), 195, y, 9, 'bold', o.status === 'NOK' ? C.r : o.status ? C.ok : C.g, 'right');
-      y += Math.max(8, lbl.length * 4 + 4);
-      if (sampleOf(o)) { doc.text(sampleText(o), M, y - 2, 8, 'normal', C.g); y += 4; }
-      if (o.note) line(t('spRemark'), o.note);
-      o.photos.forEach(p => { img(p.data); if (p.caption) line(t('photo'), p.caption); });
+    /* Table like the paper report: ID · inspection point · sampling · R1…Rn (✓ / ✗ / –), max 10–11 row columns per table */
+    const ids = numbering(), n = Z().rows, chunks = [];
+    for (let i = 0; i < n; i += 10) chunks.push([i, Math.min(n, i + 10)]);
+    if (chunks.length > 1 && chunks[chunks.length - 1][1] - chunks[chunks.length - 1][0] === 1) { chunks.pop(); chunks[chunks.length - 1][1] = n; }
+    const mark = (v, cx, cy) => {
+      if (v === 'ok') { doc.line(cx - 1.6, cy, cx - .4, cy + 1.3, C.ok, .55); doc.line(cx - .4, cy + 1.3, cx + 1.8, cy - 1.5, C.ok, .55); }
+      else if (v === 'nok') { doc.line(cx - 1.4, cy - 1.4, cx + 1.4, cy + 1.4, C.r, .55); doc.line(cx - 1.4, cy + 1.4, cx + 1.4, cy - 1.4, C.r, .55); }
+      else if (v === 'na') doc.line(cx - 1.3, cy, cx + 1.3, cy, C.g, .5);
+    };
+    chunks.forEach(([r0, r1]) => {
+      const cols = r1 - r0, wId = 10, wSmp = 15, wR = Math.min(9, 80 / cols), wTxt = 180 - wId - wSmp - wR * cols;
+      const head = () => {
+        ensure(20); doc.rect(M, y, 180, 9, '#173f4a');
+        doc.text('ID', M + wId / 2, y + 5.8, 7.5, 'bold', '#ffffff', 'center'); doc.text('Inspection point', M + wId + 2, y + 5.8, 7.5, 'bold', '#ffffff');
+        doc.text('ISO 2859-1', M + wId + wTxt + wSmp / 2, y + 5.8, 6.5, 'bold', '#ffffff', 'center');
+        for (let k = 0; k < cols; k++) doc.text('R' + (r0 + k + 1), M + wId + wTxt + wSmp + wR * k + wR / 2, y + 5.8, 7, 'bold', '#ffffff', 'center');
+        y += 9;
+      };
+      head(); let sec = null, si = 0;
+      state.checks.forEach(o => {
+        const s2 = checkSection(o);
+        if (s2 !== sec) {
+          sec = s2; si++; if (y + 14 > 278) { doc.addPage(); page(); head(); }
+          doc.rect(M, y, 180, 6, '#c8e6ec'); doc.text(String(si), M + wId / 2, y + 4.2, 8, 'bold', C.n, 'center'); doc.text(s2, M + wId + 2, y + 4.2, 8, 'bold', C.n); y += 6;
+        }
+        const q = sampleOf(o), txt = checkText(o) + (q ? ` – ${q[1]} pcs` : ''), lines = doc.wrap(txt, wTxt - 3, 7.5), h = Math.max(6, lines.length * 3.4 + 2.6);
+        if (y + h > 278) { doc.addPage(); page(); head(); }
+        doc.rect(M, y, 180, h, o.status === 'NOK' ? '#fdecec' : null, C.l, .2);
+        doc.text(ids.get(o), M + wId / 2, y + h / 2 + 1.2, 7.5, 'normal', C.i, 'center');
+        lines.forEach((ln, k) => doc.text(ln, M + wId + 2, y + 3.9 + k * 3.4, 7.5, 'normal', C.i));
+        if (q && q[0]) doc.text(String(q[0]), M + wId + wTxt + wSmp / 2, y + h / 2 + 1.2, 7.5, 'normal', C.i, 'center');
+        let x = M + wId; doc.line(x, y, x, y + h, C.l, .2); x += wTxt; doc.line(x, y, x, y + h, C.l, .2); x += wSmp; doc.line(x, y, x, y + h, C.l, .2);
+        for (let k = 0; k < cols; k++) { mark(o.rows[r0 + k], x + wR / 2, y + h / 2); x += wR; doc.line(x, y, x, y + h, C.l, .2); }
+        y += h;
+      });
+      y += 6;
     });
+    ensure(10); mark('ok', M + 2, y); doc.text('OK', M + 5, y + 1.2, 8, 'normal', C.g); mark('nok', M + 22, y); doc.text('Not OK', M + 25, y + 1.2, 8, 'normal', C.g); mark('na', M + 48, y); doc.text('Not applicable', M + 51, y + 1.2, 8, 'normal', C.g); y += 8;
+
+    /* Details: remarks and photos per check */
+    const detail = state.checks.filter(o => o.note || o.photos.length || o.status);
+    if (detail.length) {
+      heading(t('spDetails'));
+      detail.forEach(o => {
+        const lbl = doc.wrap(ids.get(o) + '  ' + checkText(o), 140, 9);
+        ensure(lbl.length * 4 + 12);
+        doc.line(M, y - 4, 195, y - 4, C.l, .25);
+        lbl.forEach((ln, k) => doc.text(ln, M, y + k * 4, 9, 'bold', C.i));
+        doc.text(o.status ? t('st_' + o.status) : t('notChecked'), 195, y, 9, 'bold', o.status === 'NOK' ? C.r : o.status ? C.ok : C.g, 'right');
+        y += Math.max(8, lbl.length * 4 + 4);
+        if (sampleOf(o)) { doc.text(sampleText(o), M, y - 2, 8, 'normal', C.g); y += 4; }
+        if (o.note) line(t('spRemark'), o.note);
+        o.photos.forEach(p => { img(p.data); if (p.caption) line(t('photo'), p.caption); });
+      });
+    }
     if (state.observations) { heading(t('pdfObservations')); line(t('spObservations'), state.observations); }
     if (state.extra.length) {
       heading(t('pdfPhotoOverview'));
@@ -281,7 +340,7 @@
     if (!confirm(t('spConfirmNew'))) return;
     FIELDS.forEach(([id]) => delete state[id]); delete state.observations;
     GROUPS().forEach(g => state.groupPhotos[g.id] = []); state.extra = [];
-    state.checks.forEach(o => { o.status = ''; o.note = ''; o.photos = []; });
+    state.checks.forEach(o => { o.status = ''; o.note = ''; o.photos = []; o.rows = []; });
     prepare(state); if (me && me.full_name) state.inspector = me.full_name;
     save(); renderAll();
   };
