@@ -1,15 +1,15 @@
 {
-  "version": "5.7",
+  "version": "5.8",
   "date": "2026-11-30",
   "notes": {
     "nl": [
-      "SPAQUE: per controle de rijen R1… afvinken (✓ / ✗ / –) zoals op het papieren rapport; de PDF bevat dezelfde tabel"
+      "SPAQUE: per rij (R1, R2 …) vul je het aantal aangeduide stuks in – 0 of \"Overige rijen ✓\" betekent alles goed"
     ],
     "fr": [
-      "SPAQUE : cochez les rangées R1… par contrôle (✓ / ✗ / –) comme sur le rapport papier ; le PDF contient le même tableau"
+      "SPAQUE : par rangée (R1, R2 …) indiquez le nombre de pièces marquées – 0 ou « Autres rangées ✓ » signifie tout est bon"
     ],
     "en": [
-      "SPAQUE: tick rows R1… per check (✓ / ✗ / –) like the paper report; the PDF contains the same table"
+      "SPAQUE: per row (R1, R2 …) enter the number of items marked – 0 or \"All other rows ✓\" means all good"
     ]
   }
 }
