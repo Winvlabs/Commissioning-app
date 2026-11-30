@@ -66,9 +66,9 @@
   function renderInfo() {
     const z = zone();
     $('#infoFields').innerHTML = `<div class="sp-zone" style="grid-column:1/-1"><span class="sv-label">${esc(t('spZonePick'))}</span>
-        <div class="chips">${Object.entries(ZONES).map(([id, zz]) => `<button type="button" class="chip ${state.zoneId === id ? 'on' : ''}" data-zone="${id}">${esc(zz.label)}</button>`).join('')}<button type="button" class="chip ${!z ? 'on' : ''}" data-zone="">${esc(t('spZoneOther'))}</button></div>
+        <div class="chips">${Object.entries(ZONES).map(([id, zz]) => `<button type="button" class="chip ${state.zoneId === id ? 'on' : ''}" data-zone="${id}">${esc(zz.label)}</button>`).join('')}</div>
         ${z ? `<img class="sp-zone-map" src="${z.map}" alt="${esc(z.label)}"><p class="muted small">${esc(t('spZoneHint'))}</p>` : ''}</div>` + FIELDS.map(([id, key, kind]) => `<label>${esc(t(key))}${id === 'project' ? ' *' : ''}<input type="${kind}" data-save="${id}" ${id === 'project' ? 'id="projectField" required' : ''} value="${esc(state[id] || '')}"></label>`).join('');
-    $$('#infoFields [data-zone]').forEach(b => b.onclick = () => applyZone(b.dataset.zone));
+    $$('#infoFields [data-zone]').forEach(b => b.onclick = () => { if (b.dataset.zone !== state.zoneId) applyZone(b.dataset.zone); });
     $$('#infoFields [data-save]').forEach(el => el.oninput = el.onchange = () => { state[el.dataset.save] = el.value; save(); });
     $('#observations').value = state.observations || '';
   }
@@ -232,6 +232,8 @@
 
   function renderAll() { renderInfo(); renderParts(); renderChecks(); renderOverview(); renderExtraPick(); $('#editToggle').textContent = editMode ? t('done') : t('spEditFields'); }
   I18N.onChange(renderAll);
+  /* Only one zone so far: a report without a zone starts as Zone 1 */
+  if (!state.zoneId && !(state.zone || '').trim()) { state.zoneId = 'z1'; Object.entries(ZONES.z1.fields).forEach(([k, v]) => { if (!(state[k] || '').trim()) state[k] = v; }); save(); }
   loadZoneMap(); renderAll();
   EDP.initShell();
   EDPAuth.require().then(p => { if (p && p.full_name && !state.inspector) { state.inspector = p.full_name; save(); renderInfo(); } });
