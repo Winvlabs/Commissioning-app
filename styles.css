@@ -279,3 +279,4 @@ a.btn.secondary{background:#e3e8ed;color:var(--navy)}
 .rc.ok{background:#e7f6ec;border-color:#1f7a3d}.rc.ok input{color:#1f7a3d}
 .rc.nok{background:#fdecec;border-color:#b42318}.rc.nok input{color:#b42318}
 .rc.na{background:#eef2f5;border-color:#8a96a0}.rc.na input{color:#5f6c78}
+.rows-total.ok{color:#1f7a3d}

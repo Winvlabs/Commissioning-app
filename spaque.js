@@ -53,16 +53,19 @@
   const groupTitle = g => GROUPS().length > 1 ? t('spRefPhoto', { n: g.n }) : t('spStructure');
   const partName = n => TY().part(n);
   const checkText = o => o.text || t(o.key);
-  /* Results per inspected row R1…Rn, like the columns of the paper report: '' → ✓ → ✗ → – → '' */
-  /* Per inspected row R1…Rn: the number of items marked (not OK) – '0' = all good (✓), '-' = not applicable, '' = not filled in yet */
-  const OLDV = { ok: '0', nok: '1', na: '-' };
-  const cellShow = v => v === '0' ? '✓' : v === '-' ? '–' : v;
-  const cellClass = v => v === '' ? '' : v === '0' ? 'ok' : v === '-' ? 'na' : 'nok';
-  const marked = o => o.rows.reduce((a, v) => a + (/^\d+$/.test(v) ? Number(v) : 0), 0);
-  function statusFromRows(o) {
-    const r = o.rows; if (r.some(v => cellClass(v) === 'nok')) return 'NOK';
-    if (r.every(v => v)) return r.every(v => v === '-') ? 'N/A' : 'OK';
-    return r.some(v => v) ? '' : o.status;
+  /* Per inspected row R1…Rn: the number of items checked in that row ('ok' = ✓ done, '-' = not applicable, '' = empty).
+     With an ISO 2859-1 sample size the cells stay red until the total checked reaches the sample (e.g. 80 of 992 pcs), then everything turns green. */
+  const OLDV = { '0': 'ok', nok: '', na: '-' };
+  const needed = o => { const q = sampleOf(o); return q && q[0] ? q[0] : 0; };
+  const counted = o => o.rows.reduce((a, v) => a + (/^\d+$/.test(v) ? Number(v) : 0), 0);
+  const reached = o => needed(o) > 0 && counted(o) >= needed(o);
+  const cellShow = v => v === 'ok' ? '✓' : v === '-' ? '–' : v;
+  const cellClass = (o, v) => v === '' ? '' : v === '-' ? 'na' : v === 'ok' ? 'ok' : needed(o) ? (reached(o) ? 'ok' : 'nok') : 'ok';
+  function autoStatus(o) {
+    if (o.manual && (o.status === 'NOK' || o.status === 'N/A')) return o.status;
+    if (needed(o)) return reached(o) ? 'OK' : '';
+    const r = o.rows; if (r.every(v => v)) return r.every(v => v === '-') ? 'N/A' : 'OK';
+    return '';
   }
   /* ID numbers like the paper report: section.row (2.7, 2.8 …) */
   function numbering() {
@@ -188,9 +191,9 @@
       h += `<div class="check ${o.status === 'NOK' ? 'nok' : ''}" data-id="${o.id}">
         <div class="rowtop"><span class="title editable" contenteditable="${editMode}">${esc(checkText(o))}</span>${editMode ? `<div class="qtools">${o.text && o.key ? `<button type="button" class="reset" title="${esc(t('resetText'))}">↺</button>` : ''}<button type="button" class="del" title="${esc(t('del'))}">×</button></div>` : ''}</div>
         ${sampleOf(o) ? `<div class="sample-badge">🔍 ${esc(sampleText(o))}</div>` : ''}
-        <div class="rows"><div class="rows-head"><span>${esc(t('spRows'))}</span><button type="button" class="link allok">${esc(t('spRowsAllOk'))}</button></div>
-          <div class="rows-grid">${o.rows.map((v, i) => `<label class="rc ${cellClass(v)}"><small>R${i + 1}</small><input type="text" inputmode="numeric" maxlength="4" data-r="${i}" value="${esc(cellShow(v))}" aria-label="R${i + 1}"></label>`).join('')}</div>
-          ${marked(o) ? `<div class="rows-total">${esc(t('spMarkedTotal', { n: marked(o) }))}</div>` : ''}</div>
+        <div class="rows"><div class="rows-head"><span>${esc(t(needed(o) ? 'spRowsCount' : 'spRowsTick'))}</span>${needed(o) ? '' : `<button type="button" class="link allok">${esc(t('spRowsAllOk'))}</button>`}</div>
+          <div class="rows-grid">${o.rows.map((v, i) => `<label class="rc ${cellClass(o, v)}"><small>R${i + 1}</small><input type="text" inputmode="numeric" maxlength="4" data-r="${i}" value="${esc(cellShow(v))}" aria-label="R${i + 1}"></label>`).join('')}</div>
+          ${needed(o) ? `<div class="rows-total ${reached(o) ? 'ok' : ''}">${esc(t(reached(o) ? 'spCountReached' : 'spCountProgress', { c: counted(o), s: needed(o) }))}</div>` : ''}</div>
         <div class="status">${['OK', 'NOK', 'N/A'].map(v => `<button type="button" data-v="${v}" class="${o.status === v ? 'sel ' + (v === 'OK' ? 'ok' : v === 'NOK' ? 'nok' : 'na') : ''}">${esc(t('st_' + v))}</button>`).join('')}</div>
         <textarea rows="2" placeholder="${esc(t('spRemark'))}">${esc(o.note)}</textarea>
         ${EDP.photoPicker()}
@@ -199,19 +202,22 @@
     $('#checkList').innerHTML = h;
     $$('#checkList .check').forEach(c => {
       const o = state.checks.find(x => String(x.id) === c.dataset.id);
-      c.querySelectorAll('.status button').forEach(b => b.onclick = () => { o.status = o.status === b.dataset.v ? '' : b.dataset.v; save(); keep(renderChecks); });
+      c.querySelectorAll('.status button').forEach(b => b.onclick = () => { o.status = o.status === b.dataset.v ? '' : b.dataset.v; o.manual = !!o.status; if (!o.status) o.status = autoStatus(o); save(); keep(renderChecks); });
       c.querySelectorAll('.rc input').forEach(inp => {
         const i = Number(inp.dataset.r);
         inp.onfocus = () => inp.select();
         inp.oninput = () => {
-          let v = inp.value.trim().replace('✓', '0').replace('–', '-');
-          v = v.startsWith('-') ? '-' : v.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
-          o.rows[i] = v; inp.parentElement.className = 'rc ' + cellClass(v); save();
+          let v = inp.value.trim().replace('–', '-');
+          v = v.startsWith('-') ? '-' : v.includes('✓') ? 'ok' : v.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+          o.rows[i] = v; save();
+          /* live colours + total while typing */
+          c.querySelectorAll('.rc input').forEach(x => { x.parentElement.className = 'rc ' + cellClass(o, o.rows[Number(x.dataset.r)]); });
+          const tot = c.querySelector('.rows-total'); if (tot) { tot.textContent = t(reached(o) ? 'spCountReached' : 'spCountProgress', { c: counted(o), s: needed(o) }); tot.classList.toggle('ok', reached(o)); }
         };
-        inp.onchange = () => { o.status = statusFromRows(o); save(); keep(renderChecks); };
+        inp.onchange = () => { o.status = autoStatus(o); save(); keep(renderChecks); };
         inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const nx = c.querySelector(`.rc input[data-r="${i + 1}"]`); if (nx) nx.focus(); else inp.blur(); } };
       });
-      c.querySelector('.allok').onclick = () => { o.rows = o.rows.map(v => v || '0'); o.status = statusFromRows(o); save(); keep(renderChecks); };
+      const ao = c.querySelector('.allok'); if (ao) ao.onclick = () => { o.rows = o.rows.map(v => v || 'ok'); o.status = autoStatus(o); save(); keep(renderChecks); };
       c.querySelector('textarea').oninput = e => { o.note = e.target.value; save(); };
       const ed = c.querySelector('.editable');
       ed.oninput = () => { const v = ed.innerText.trim(); if (v && v !== t(o.key)) o.text = v; else delete o.text; save(); };
@@ -281,11 +287,10 @@
     const ids = numbering(), n = Z().rows, chunks = [];
     for (let i = 0; i < n; i += 10) chunks.push([i, Math.min(n, i + 10)]);
     if (chunks.length > 1 && chunks[chunks.length - 1][1] - chunks[chunks.length - 1][0] === 1) { chunks.pop(); chunks[chunks.length - 1][1] = n; }
-    const mark = (v, cx, cy) => {
-      if (v === '0' || v === 'ok') { doc.line(cx - 1.6, cy, cx - .4, cy + 1.3, C.ok, .55); doc.line(cx - .4, cy + 1.3, cx + 1.8, cy - 1.5, C.ok, .55); }
-      else if (v === '-' || v === 'na') doc.line(cx - 1.3, cy, cx + 1.3, cy, C.g, .5);
-      else if (v === 'nok') { doc.line(cx - 1.4, cy - 1.4, cx + 1.4, cy + 1.4, C.r, .55); doc.line(cx - 1.4, cy + 1.4, cx + 1.4, cy - 1.4, C.r, .55); }
-      else if (v) doc.text(v, cx, cy + 1.3, 8, 'bold', C.r, 'center');
+    const mark = (v, cx, cy, o) => {
+      if (v === 'ok') { doc.line(cx - 1.6, cy, cx - .4, cy + 1.3, C.ok, .55); doc.line(cx - .4, cy + 1.3, cx + 1.8, cy - 1.5, C.ok, .55); }
+      else if (v === '-') doc.line(cx - 1.3, cy, cx + 1.3, cy, C.g, .5);
+      else if (v) doc.text(v, cx, cy + 1.3, 8, 'bold', o && needed(o) && !reached(o) ? C.r : C.ok, 'center');
     };
     chunks.forEach(([r0, r1]) => {
       const cols = r1 - r0, wId = 10, wSmp = 15, wR = Math.min(9, 80 / cols), wTxt = 180 - wId - wSmp - wR * cols;
@@ -310,15 +315,16 @@
         lines.forEach((ln, k) => doc.text(ln, M + wId + 2, y + 3.9 + k * 3.4, 7.5, 'normal', C.i));
         if (q && q[0]) doc.text(String(q[0]), M + wId + wTxt + wSmp / 2, y + h / 2 + 1.2, 7.5, 'normal', C.i, 'center');
         let x = M + wId; doc.line(x, y, x, y + h, C.l, .2); x += wTxt; doc.line(x, y, x, y + h, C.l, .2); x += wSmp; doc.line(x, y, x, y + h, C.l, .2);
-        for (let k = 0; k < cols; k++) { mark(o.rows[r0 + k], x + wR / 2, y + h / 2); x += wR; doc.line(x, y, x, y + h, C.l, .2); }
+        for (let k = 0; k < cols; k++) { mark(o.rows[r0 + k], x + wR / 2, y + h / 2, o); x += wR; doc.line(x, y, x, y + h, C.l, .2); }
         y += h;
       });
       y += 6;
     });
-    ensure(10); mark('ok', M + 2, y); doc.text('OK', M + 5, y + 1.2, 8, 'normal', C.g); doc.text('3', M + 22, y + 1.3, 8, 'bold', C.r, 'center'); doc.text(t('spLegendMarked'), M + 25, y + 1.2, 8, 'normal', C.g); mark('na', M + 78, y); doc.text('Not applicable', M + 81, y + 1.2, 8, 'normal', C.g); y += 8;
+    ensure(10); mark('ok', M + 2, y); doc.text('OK', M + 5, y + 1.2, 8, 'normal', C.g); mark('-', M + 18, y); doc.text('Not applicable', M + 21, y + 1.2, 8, 'normal', C.g);
+    doc.text('80', M + 52, y + 1.3, 8, 'bold', C.ok, 'center'); doc.text(t('spLegendCount'), M + 56, y + 1.2, 8, 'normal', C.g); y += 8;
 
     /* Details: remarks and photos per check */
-    const detail = state.checks.filter(o => o.note || o.photos.length || o.status === 'NOK' || marked(o));
+    const detail = state.checks.filter(o => o.note || o.photos.length || o.status === 'NOK');
     if (detail.length) {
       heading(t('spDetails'));
       detail.forEach(o => {
@@ -329,7 +335,7 @@
         doc.text(o.status ? t('st_' + o.status) : t('notChecked'), 195, y, 9, 'bold', o.status === 'NOK' ? C.r : o.status ? C.ok : C.g, 'right');
         y += Math.max(8, lbl.length * 4 + 4);
         if (sampleOf(o)) { doc.text(sampleText(o), M, y - 2, 8, 'normal', C.g); y += 4; }
-        if (marked(o)) { doc.text(t('spMarkedTotal', { n: marked(o) }), M, y - 2, 8, 'bold', C.r); y += 4; }
+        if (needed(o)) { doc.text(t(reached(o) ? 'spCountReached' : 'spCountProgress', { c: counted(o), s: needed(o) }), M, y - 2, 8, 'bold', reached(o) ? C.ok : C.r); y += 4; }
         if (o.note) line(t('spRemark'), o.note);
         o.photos.forEach(p => { img(p.data); if (p.caption) line(t('photo'), p.caption); });
       });
@@ -357,7 +363,7 @@
     if (!confirm(t('spConfirmNew'))) return;
     FIELDS.forEach(([id]) => delete state[id]); delete state.observations;
     GROUPS().forEach(g => state.groupPhotos[g.id] = []); state.extra = [];
-    state.checks.forEach(o => { o.status = ''; o.note = ''; o.photos = []; o.rows = []; });
+    state.checks.forEach(o => { o.status = ''; o.note = ''; o.photos = []; o.rows = []; delete o.manual; });
     prepare(state); if (me && me.full_name) state.inspector = me.full_name;
     save(); renderAll();
   };

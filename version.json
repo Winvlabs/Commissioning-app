@@ -1,15 +1,15 @@
 {
-  "version": "5.8",
+  "version": "5.9",
   "date": "2026-11-30",
   "notes": {
     "nl": [
-      "SPAQUE: per rij (R1, R2 …) vul je het aantal aangeduide stuks in – 0 of \"Overige rijen ✓\" betekent alles goed"
+      "SPAQUE: per rij het aantal gecontroleerde stuks invullen – rood tot de steekproef (bv. 80 van 992) behaald is, dan alles groen en OK"
     ],
     "fr": [
-      "SPAQUE : par rangée (R1, R2 …) indiquez le nombre de pièces marquées – 0 ou « Autres rangées ✓ » signifie tout est bon"
+      "SPAQUE : par rangée, saisissez le nombre de pièces contrôlées – rouge tant que l’échantillon (p. ex. 80 sur 992) n’est pas atteint, puis tout vert et OK"
     ],
     "en": [
-      "SPAQUE: per row (R1, R2 …) enter the number of items marked – 0 or \"All other rows ✓\" means all good"
+      "SPAQUE: per row enter the number of items checked – red until the sample (e.g. 80 of 992) is reached, then all green and OK"
     ]
   }
 }
