@@ -285,3 +285,25 @@ a.btn.secondary{background:#e3e8ed;color:var(--navy)}
 .rows-mode button{border:0;background:#fff;color:var(--muted);font-weight:800;font-size:13px;padding:5px 10px;min-width:40px}
 .rows-mode button.on{background:var(--navy);color:#fff}
 .rc input[readonly]{cursor:pointer;caret-color:transparent}
+/* Rotarex commissioning */
+.rx-row{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:10px}
+.rx-row-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rx-row-head strong{color:var(--navy)}
+.rx-row .link,.rx-check-head .link{background:none;border:0;color:#0b6b77;font-weight:800;font-size:13px;padding:4px 0}
+.rx-row .rx-del,.rx-row .rx-del-ins,.rx-row .rx-del-inv{color:#b42318}
+.rx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 10px}
+.rx-grid.small{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+.rx-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}
+.rx-grid label.wide{grid-column:1/-1}
+.rx-table{display:flex;flex-direction:column;gap:10px}
+.rx-table .rx-add,#addIns,#addInv,.rx-add-str{align-self:flex-start}
+.rx-check-head{display:flex;justify-content:space-between;align-items:center}
+.rx-res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.rx-res-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:var(--navy)}
+.rx-strings{display:flex;flex-direction:column;gap:10px}
+.rx-string{border-top:1px dashed var(--line);padding-top:8px}
+.rx-string-id{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.rx-string-id input{max-width:90px;font-weight:800}
+.rx-string-id .x{border:0;background:#fdecec;color:#b42318;border-radius:8px;width:32px;height:32px;font-size:18px}
+.rx-inv-name{font-weight:800;color:var(--navy);max-width:60%}
+.rx-photos .photos{margin-top:8px}

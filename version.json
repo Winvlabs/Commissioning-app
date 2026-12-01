@@ -1,15 +1,15 @@
 {
-  "version": "6.0",
+  "version": "6.1",
   "date": "2026-12-01",
   "notes": {
     "nl": [
-      "SPAQUE: kies per controle tussen aantallen (123) of ✓ aanvinken per rij; \"Overige rijen ✓\" werkt nu overal"
+      "Nieuw onder Projectrapporten: Commissioningrapport Rotarex Ground (grondopstelling), volgens het EDP-sjabloon"
     ],
     "fr": [
-      "SPAQUE : choisissez par contrôle entre nombres (123) ou cocher ✓ par rangée ; « Autres rangées ✓ » fonctionne partout"
+      "Nouveau dans Rapports de projet : rapport de mise en service Rotarex Ground (centrale au sol), selon le modèle EDP"
     ],
     "en": [
-      "SPAQUE: choose per check between numbers (123) or ticking ✓ per row; \"All other rows ✓\" now works everywhere"
+      "New under Project Reports: Commissioning report Rotarex Ground (ground-mounted), following the EDP template"
     ]
   }
 }

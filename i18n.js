@@ -16,6 +16,7 @@
     tileProjSub: ['Commissioning, SPAQUE inspection and site survey', 'Commissioning, SPAQUE-inspectie en site survey', 'Mise en service, inspection SPAQUE et visite de site'],
     eyebrowProj: ['PROJECT REPORTS', 'PROJECTRAPPORTEN', 'RAPPORTS DE PROJET'],
     projIntro: ['Reports per project: commissioning, inspection and site survey.', 'Rapporten per project: commissioning, inspectie en site survey.', 'Rapports par projet : mise en service, inspection et visite de site.'],
+    tileRotarexSub: ['Commissioning report – ground-mounted PV', 'Commissioningrapport – grondopstelling', 'Rapport de mise en service – centrale au sol'],
     tileSurveyTitle: ['Site Survey Report', 'Site Survey-rapport', 'Rapport de visite de site'],
     tileSurveySub: ['Site visit, overview map, roof and AC design input', 'Plaatsbezoek, overzichtskaart, dak en input AC-ontwerp', 'Visite, plan d’ensemble, toiture et données conception AC'],
     tileSpaqueSub: ['Parts, checklist, photo overview and PDF', 'Onderdelen, checklist, foto-overzicht en PDF', 'Composants, check-list, aperçu photos et PDF'],
