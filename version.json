@@ -1,15 +1,15 @@
 {
-  "version": "6.1",
+  "version": "6.2",
   "date": "2026-12-01",
   "notes": {
     "nl": [
-      "Nieuw onder Projectrapporten: Commissioningrapport Rotarex Ground (grondopstelling), volgens het EDP-sjabloon"
+      "Rotarex Ground: inplantingsplan PV Array 1 toegevoegd – tik erop om nummers, pijlen en tekst aan te duiden"
     ],
     "fr": [
-      "Nouveau dans Rapports de projet : rapport de mise en service Rotarex Ground (centrale au sol), selon le modèle EDP"
+      "Rotarex Ground : plan d’implantation PV Array 1 ajouté – touchez-le pour ajouter numéros, flèches et texte"
     ],
     "en": [
-      "New under Project Reports: Commissioning report Rotarex Ground (ground-mounted), following the EDP template"
+      "Rotarex Ground: layout PV Array 1 added – tap it to mark numbers, arrows and text"
     ]
   }
 }

@@ -6,6 +6,7 @@
   const { t, esc, today, uid, toast } = EDP;
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const KEY = 'edp-rotarex';
+  const PLAN = 'assets/rotarex-plan.jpg';
   const LI = () => ({ en: 0, nl: 1, fr: 2 }[I18N.lang] ?? 0);
 
   /* ---------- Texts [EN, NL, FR] ---------- */
@@ -31,6 +32,8 @@
     s5: ['5. Overview of the photovoltaic power station', '5. Overzicht van de PV-centrale', '5. Aperçu de la centrale photovoltaïque'],
     s51: ['5.1 Inverters', '5.1 Omvormers', '5.1 Onduleurs'], s52: ['5.2 Modems, routers and hubs', '5.2 Modems, routers en hubs', '5.2 Modems, routeurs et hubs'],
     s52b: ['kWh counters', 'kWh-meters', 'Compteurs kWh'], s53: ['5.3 Dataloggers', '5.3 Dataloggers', '5.3 Enregistreurs de données'], s54: ['5.4 Interconnection protection', '5.4 Netbeveiliging', '5.4 Protection d’interconnexion'],
+    plan: ['Layout – PV Array 1', 'Inplanting – PV Array 1', 'Implantation – PV Array 1'],
+    planEdit: ['✏️ Mark on the layout', '✏️ Aanduiden op het plan', '✏️ Annoter le plan'], planReset: ['Original layout', 'Origineel plan', 'Plan d’origine'],
     overview: ['Overview picture', 'Overzichtsfoto', 'Photo d’ensemble'], addMap: ['🗺️ Satellite map', '🗺️ Satellietkaart', '🗺️ Carte satellite'],
     client: ['Client’s name', 'Naam klant', 'Nom du client'], street: ['Installation location – street & number', 'Adres installatie – straat & nummer', 'Lieu d’installation – rue & numéro'],
     city: ['Installation location – city', 'Adres installatie – gemeente', 'Lieu d’installation – ville'], country: ['Installation location – country', 'Adres installatie – land', 'Lieu d’installation – pays'],
@@ -188,7 +191,9 @@
     const s = Object.assign({}, state.v);
     if (it.show && !it.show(s)) return '';
     if (it.head) return `<h3 class="sv-head">${esc(tx(it.head))}</h3>`;
-    if (it.overview) return `<div class="sv-overview"><h3 class="sv-head">${esc(tx('overview'))}</h3><div class="photo-actions"><button type="button" class="btn compact" id="mapBtn">${esc(tx('addMap'))}</button></div>${photoStrip(state.overview, 'overview')}</div>`;
+    if (it.overview) return `<div class="sv-overview"><h3 class="sv-head">${esc(tx('plan'))}</h3><div class="schema-box" id="planBox"><img src="${state.plan || PLAN}" alt="${esc(tx('plan'))}"></div>
+        <div class="photo-actions"><button type="button" class="btn compact" id="planEdit">${esc(tx('planEdit'))}</button>${state.plan ? `<button type="button" class="btn secondary compact" id="planReset">${esc(tx('planReset'))}</button>` : ''}</div>
+        <h3 class="sv-head">${esc(tx('overview'))}</h3><div class="photo-actions"><button type="button" class="btn compact" id="mapBtn">${esc(tx('addMap'))}</button></div>${photoStrip(state.overview, 'overview')}</div>`;
     if (it.table) return tableHtml(it.table);
     if (it.cabinets) return `<h3 class="sv-head">${esc(tx('s251'))}</h3>${state.cabinets.map((c, i) => `<div class="rx-row"><div class="rx-row-head"><strong>${esc(tx(c.eq))}</strong></div><div class="rx-grid">
         ${[['cab', 'cabId'], ...(c.eq.startsWith('eq_inv') ? [['prot', 'protType']] : []), ['brand', 'brand'], ['model', 'model'], ['maxI', 'maxI', 'decimal']].map(([k, lk, mode]) => `<label><span>${esc(tx(lk))}</span><input ${mode ? `inputmode="${mode}"` : ''} data-cab="${i}" data-k="${k}" value="${esc(c[k] || '')}"></label>`).join('')}
@@ -247,6 +252,17 @@
         ph.querySelector('input').oninput = e => { arr[i].caption = e.target.value; save(); };
       });
     });
+    const pe = $('#planEdit');
+    if (pe) {
+      const edit = async () => {
+        /* keep the separate marks so they can still be moved or changed later */
+        const editable = !state.plan || Array.isArray(state.planOps); let ops = null;
+        const d = await EDPTools.annotate(editable ? PLAN : state.plan, { max: 2000, tool: 'num', ops: editable ? state.planOps : null, keepOps: o => { ops = o; } });
+        if (d) { state.plan = d; state.planOps = editable ? ops : null; save(); rerender(); }
+      };
+      pe.onclick = edit; $('#planBox').onclick = edit;
+      const pr = $('#planReset'); if (pr) pr.onclick = () => { if (confirm(t('drawClearConfirm'))) { state.plan = null; state.planOps = null; save(); rerender(); } };
+    }
     const mb = $('#mapBtn'); if (mb) mb.onclick = async () => {
       const r = await EDPTools.mapCapture({ query: [val('street'), val('city'), val('country')].filter(Boolean).join(', '), lat: state.geo && state.geo.lat, lon: state.geo && state.geo.lon });
       if (r) { state.overview.push({ data: r.data, caption: '' }); state.geo = { lat: r.lat, lon: r.lon }; save(); rerender(); }
@@ -268,7 +284,7 @@
   }
 
   /* ---------- PDF ---------- */
-  const allImages = () => [...state.overview, ...Object.values(state.checks).flat().flatMap(c => c.photos), ...Object.values(state.photoDoc).flat()].map(p => p.data);
+  const allImages = () => [...(state.plan ? [{ data: state.plan }] : []), ...state.overview, ...Object.values(state.checks).flat().flatMap(c => c.photos), ...Object.values(state.photoDoc).flat()].map(p => p.data);
   function pdfBlob() {
     const title = tx('title'), doc = new TinyPDF({ title: 'Commissioning Report' });
     const C = { navy: '#272e3b', teal: '#14a9bb', ink: '#17212b', muted: '#5f6c78', line: '#d9e1e7', red: '#b42318', green: '#1f7a3d', head: '#173f4a' }, M = 15, W = 180;
@@ -312,7 +328,7 @@
     doc.text(val('project') || '—', M, y + 4, 20, 'bold', C.navy); y += 12;
     doc.text(tx('title'), M, y, 12, 'bold', C.teal); y += 6;
     if (val('date')) { doc.text(new Date(val('date')).toLocaleDateString(I18N.lang), M, y, 10, 'normal', C.muted); y += 6; }
-    y += 2; state.overview.forEach(p => img(p.data, 150, p.caption));
+    y += 2; const pl = state.plan || planData; if (pl) img(pl, 140, tx('plan')); state.overview.forEach(p => img(p.data, 150, p.caption));
     SECTIONS.forEach(sec => sec.items.forEach(it => {
       const s = Object.assign({}, state.v);
       if (it.show && !it.show(s)) return;
@@ -378,16 +394,18 @@
   }
   $('#pdfBtn').onclick = async () => { const b = await makePdf(); if (b) EDP.download(b, pdfName()); };
   $('#shareBtn').onclick = async () => { const b = await makePdf(); if (b) EDP.deliver(b, pdfName(), 'Commissioning Report ' + val('project')).catch(e => { if (e && e.name !== 'AbortError') EDP.download(b, pdfName()); else toast(t('sharingCancelled')); }); };
-  $('#resetBtn').onclick = () => { if (!confirm(tx('confirmNew'))) return; state = blank(); if (me && me.full_name) state.v.cm = me.full_name; save(); active = 'project'; renderTabs(); renderPanel(); };
+  $('#resetBtn').onclick = () => { if (!confirm(tx('confirmNew'))) return; state = blank(); state.cmFree = true; save(); active = 'project'; renderTabs(); renderPanel(); };
 
   function renderAll() { renderTabs(); renderPanel(); }
   I18N.onChange(renderAll);
   EDP.initShell();
   EDP.imageData('assets/edp-logo.jpg').then(d => { logo = d; });
+  let planData = null; EDP.imageData(PLAN).then(d => { planData = d; });
   (async () => {
     const saved = await EDP.bigLoad(KEY);
     state = saved ? Object.assign(blank(), saved) : blank();
     renderAll();
-    EDPAuth.require().then(p => { me = p; if (p && p.full_name && !state.v.cm) { state.v.cm = p.full_name; save(); if (active === 'project') keep(renderPanel); } });
+    /* commissioning manager stays empty: everyone fills in their own name (6.1 filled it in automatically – undo that once) */
+    EDPAuth.require().then(p => { me = p; if (!state.cmFree) { if (p && p.full_name && state.v.cm === p.full_name) state.v.cm = ''; state.cmFree = true; save(); if (active === 'project') keep(renderPanel); } });
   })();
 })();
