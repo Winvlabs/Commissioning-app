@@ -59,13 +59,18 @@
   const needed = o => { const q = sampleOf(o); return q && q[0] ? q[0] : 0; };
   const counted = o => o.rows.reduce((a, v) => a + (/^\d+$/.test(v) ? Number(v) : 0), 0);
   const reached = o => needed(o) > 0 && counted(o) >= needed(o);
+  const allFilled = o => o.rows.every(v => v) && o.rows.some(v => v !== '-');
+  const isOk = o => needed(o) ? reached(o) || allFilled(o) : allFilled(o);
+  /* entry per check: type numbers ('num') or tap ✓ ('tick') */
+  const modeOf = o => o.mode || (needed(o) ? 'num' : 'tick');
+  const TICK = { '': 'ok', ok: '-', '-': '' };
+  const totalText = o => reached(o) || !isOk(o) ? t(reached(o) ? 'spCountReached' : 'spCountProgress', { c: counted(o), s: needed(o) }) : t('spAllRowsOk');
   const cellShow = v => v === 'ok' ? '✓' : v === '-' ? '–' : v;
-  const cellClass = (o, v) => v === '' ? '' : v === '-' ? 'na' : v === 'ok' ? 'ok' : needed(o) ? (reached(o) ? 'ok' : 'nok') : 'ok';
+  const cellClass = (o, v) => v === '' ? '' : v === '-' ? 'na' : v === 'ok' ? 'ok' : needed(o) ? (isOk(o) ? 'ok' : 'nok') : 'ok';
   function autoStatus(o) {
     if (o.manual && (o.status === 'NOK' || o.status === 'N/A')) return o.status;
-    if (needed(o)) return reached(o) ? 'OK' : '';
-    const r = o.rows; if (r.every(v => v)) return r.every(v => v === '-') ? 'N/A' : 'OK';
-    return '';
+    if (isOk(o)) return 'OK';
+    return o.rows.length && o.rows.every(v => v === '-') ? 'N/A' : '';
   }
   /* ID numbers like the paper report: section.row (2.7, 2.8 …) */
   function numbering() {
@@ -191,9 +196,11 @@
       h += `<div class="check ${o.status === 'NOK' ? 'nok' : ''}" data-id="${o.id}">
         <div class="rowtop"><span class="title editable" contenteditable="${editMode}">${esc(checkText(o))}</span>${editMode ? `<div class="qtools">${o.text && o.key ? `<button type="button" class="reset" title="${esc(t('resetText'))}">↺</button>` : ''}<button type="button" class="del" title="${esc(t('del'))}">×</button></div>` : ''}</div>
         ${sampleOf(o) ? `<div class="sample-badge">🔍 ${esc(sampleText(o))}</div>` : ''}
-        <div class="rows"><div class="rows-head"><span>${esc(t(needed(o) ? 'spRowsCount' : 'spRowsTick'))}</span>${needed(o) ? '' : `<button type="button" class="link allok">${esc(t('spRowsAllOk'))}</button>`}</div>
-          <div class="rows-grid">${o.rows.map((v, i) => `<label class="rc ${cellClass(o, v)}"><small>R${i + 1}</small><input type="text" inputmode="numeric" maxlength="4" data-r="${i}" value="${esc(cellShow(v))}" aria-label="R${i + 1}"></label>`).join('')}</div>
-          ${needed(o) ? `<div class="rows-total ${reached(o) ? 'ok' : ''}">${esc(t(reached(o) ? 'spCountReached' : 'spCountProgress', { c: counted(o), s: needed(o) }))}</div>` : ''}</div>
+        <div class="rows"><div class="rows-head"><span>${esc(t(modeOf(o) === 'num' ? 'spRowsCount' : 'spRowsTick'))}</span>
+            <span class="rows-mode"><button type="button" class="${modeOf(o) === 'num' ? 'on' : ''}" data-mode="num" title="${esc(t('spModeNum'))}">123</button><button type="button" class="${modeOf(o) === 'tick' ? 'on' : ''}" data-mode="tick" title="${esc(t('spModeTick'))}">✓</button></span>
+            <button type="button" class="link allok">${esc(t('spRowsAllOk'))}</button></div>
+          <div class="rows-grid">${o.rows.map((v, i) => `<label class="rc ${cellClass(o, v)}"><small>R${i + 1}</small><input type="text" inputmode="numeric" maxlength="4" data-r="${i}" value="${esc(cellShow(v))}" aria-label="R${i + 1}" ${modeOf(o) === 'tick' ? 'readonly' : ''}></label>`).join('')}</div>
+          ${needed(o) ? `<div class="rows-total ${isOk(o) ? 'ok' : ''}">${esc(totalText(o))}</div>` : ''}</div>
         <div class="status">${['OK', 'NOK', 'N/A'].map(v => `<button type="button" data-v="${v}" class="${o.status === v ? 'sel ' + (v === 'OK' ? 'ok' : v === 'NOK' ? 'nok' : 'na') : ''}">${esc(t('st_' + v))}</button>`).join('')}</div>
         <textarea rows="2" placeholder="${esc(t('spRemark'))}">${esc(o.note)}</textarea>
         ${EDP.photoPicker()}
@@ -203,8 +210,10 @@
     $$('#checkList .check').forEach(c => {
       const o = state.checks.find(x => String(x.id) === c.dataset.id);
       c.querySelectorAll('.status button').forEach(b => b.onclick = () => { o.status = o.status === b.dataset.v ? '' : b.dataset.v; o.manual = !!o.status; if (!o.status) o.status = autoStatus(o); save(); keep(renderChecks); });
+      c.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { o.mode = b.dataset.mode; save(); keep(renderChecks); });
       c.querySelectorAll('.rc input').forEach(inp => {
         const i = Number(inp.dataset.r);
+        if (modeOf(o) === 'tick') { inp.onclick = () => { const v = o.rows[i]; o.rows[i] = TICK[v] ?? 'ok'; o.status = autoStatus(o); save(); keep(renderChecks); }; return; }
         inp.onfocus = () => inp.select();
         inp.oninput = () => {
           let v = inp.value.trim().replace('–', '-');
@@ -212,7 +221,7 @@
           o.rows[i] = v; save();
           /* live colours + total while typing */
           c.querySelectorAll('.rc input').forEach(x => { x.parentElement.className = 'rc ' + cellClass(o, o.rows[Number(x.dataset.r)]); });
-          const tot = c.querySelector('.rows-total'); if (tot) { tot.textContent = t(reached(o) ? 'spCountReached' : 'spCountProgress', { c: counted(o), s: needed(o) }); tot.classList.toggle('ok', reached(o)); }
+          const tot = c.querySelector('.rows-total'); if (tot) { tot.textContent = totalText(o); tot.classList.toggle('ok', isOk(o)); }
         };
         inp.onchange = () => { o.status = autoStatus(o); save(); keep(renderChecks); };
         inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const nx = c.querySelector(`.rc input[data-r="${i + 1}"]`); if (nx) nx.focus(); else inp.blur(); } };
@@ -290,7 +299,7 @@
     const mark = (v, cx, cy, o) => {
       if (v === 'ok') { doc.line(cx - 1.6, cy, cx - .4, cy + 1.3, C.ok, .55); doc.line(cx - .4, cy + 1.3, cx + 1.8, cy - 1.5, C.ok, .55); }
       else if (v === '-') doc.line(cx - 1.3, cy, cx + 1.3, cy, C.g, .5);
-      else if (v) doc.text(v, cx, cy + 1.3, 8, 'bold', o && needed(o) && !reached(o) ? C.r : C.ok, 'center');
+      else if (v) doc.text(v, cx, cy + 1.3, 8, 'bold', o && needed(o) && !isOk(o) ? C.r : C.ok, 'center');
     };
     chunks.forEach(([r0, r1]) => {
       const cols = r1 - r0, wId = 10, wSmp = 15, wR = Math.min(9, 80 / cols), wTxt = 180 - wId - wSmp - wR * cols;
@@ -335,7 +344,7 @@
         doc.text(o.status ? t('st_' + o.status) : t('notChecked'), 195, y, 9, 'bold', o.status === 'NOK' ? C.r : o.status ? C.ok : C.g, 'right');
         y += Math.max(8, lbl.length * 4 + 4);
         if (sampleOf(o)) { doc.text(sampleText(o), M, y - 2, 8, 'normal', C.g); y += 4; }
-        if (needed(o)) { doc.text(t(reached(o) ? 'spCountReached' : 'spCountProgress', { c: counted(o), s: needed(o) }), M, y - 2, 8, 'bold', reached(o) ? C.ok : C.r); y += 4; }
+        if (needed(o)) { doc.text(totalText(o), M, y - 2, 8, 'bold', isOk(o) ? C.ok : C.r); y += 4; }
         if (o.note) line(t('spRemark'), o.note);
         o.photos.forEach(p => { img(p.data); if (p.caption) line(t('photo'), p.caption); });
       });
@@ -363,7 +372,7 @@
     if (!confirm(t('spConfirmNew'))) return;
     FIELDS.forEach(([id]) => delete state[id]); delete state.observations;
     GROUPS().forEach(g => state.groupPhotos[g.id] = []); state.extra = [];
-    state.checks.forEach(o => { o.status = ''; o.note = ''; o.photos = []; o.rows = []; delete o.manual; });
+    state.checks.forEach(o => { o.status = ''; o.note = ''; o.photos = []; o.rows = []; delete o.manual; delete o.mode; });
     prepare(state); if (me && me.full_name) state.inspector = me.full_name;
     save(); renderAll();
   };

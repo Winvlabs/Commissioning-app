@@ -1,15 +1,15 @@
 {
-  "version": "5.9",
-  "date": "2026-11-30",
+  "version": "6.0",
+  "date": "2026-12-01",
   "notes": {
     "nl": [
-      "SPAQUE: per rij het aantal gecontroleerde stuks invullen – rood tot de steekproef (bv. 80 van 992) behaald is, dan alles groen en OK"
+      "SPAQUE: kies per controle tussen aantallen (123) of ✓ aanvinken per rij; \"Overige rijen ✓\" werkt nu overal"
     ],
     "fr": [
-      "SPAQUE : par rangée, saisissez le nombre de pièces contrôlées – rouge tant que l’échantillon (p. ex. 80 sur 992) n’est pas atteint, puis tout vert et OK"
+      "SPAQUE : choisissez par contrôle entre nombres (123) ou cocher ✓ par rangée ; « Autres rangées ✓ » fonctionne partout"
     ],
     "en": [
-      "SPAQUE: per row enter the number of items checked – red until the sample (e.g. 80 of 992) is reached, then all green and OK"
+      "SPAQUE: choose per check between numbers (123) or ticking ✓ per row; \"All other rows ✓\" now works everywhere"
     ]
   }
 }

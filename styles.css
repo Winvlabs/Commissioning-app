@@ -280,3 +280,8 @@ a.btn.secondary{background:#e3e8ed;color:var(--navy)}
 .rc.nok{background:#fdecec;border-color:#b42318}.rc.nok input{color:#b42318}
 .rc.na{background:#eef2f5;border-color:#8a96a0}.rc.na input{color:#5f6c78}
 .rows-total.ok{color:#1f7a3d}
+.rows-head{flex-wrap:wrap}
+.rows-mode{display:inline-flex;border:1px solid #c3ced6;border-radius:9px;overflow:hidden;margin-left:auto}
+.rows-mode button{border:0;background:#fff;color:var(--muted);font-weight:800;font-size:13px;padding:5px 10px;min-width:40px}
+.rows-mode button.on{background:var(--navy);color:#fff}
+.rc input[readonly]{cursor:pointer;caret-color:transparent}
