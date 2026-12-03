@@ -269,6 +269,8 @@
   (async () => {
     state = Object.assign(blank(), (await EDP.bigLoad(KEY)) || {});
     renderAll();
+    /* same report on computer and phone */
+    if (window.EDPCloud) EDPCloud.watch(KEY, { get: () => state, apply: d => { state = Object.assign(blank(), d); EDP.bigSave(KEY, state); renderAll(); } });
     EDPAuth.require().then(p => { me = p; if (p && p.full_name && !state.v.surveyor) { state.v.surveyor = p.full_name; save(); if (active === 'info') keep(renderPanel); } });
   })();
 })();

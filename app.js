@@ -59,6 +59,8 @@
     state = migrate(EDP.load(modules[tp].storage) || defaults(tp), tp);
     [...state.generalPhotos, ...Object.values(state.answers).flatMap(a => a.photos)].forEach(p => EDP.ensureJpeg(p.data));
     render(); window.scrollTo(0, 0);
+    /* same report on computer and phone */
+    if (window.EDPCloud) EDPCloud.watch(modules[tp].storage, { get: () => state, apply: d => { state = migrate(d, tp); EDP.safeSave(modules[tp].storage, state); render(); } });
   }
   const save = () => EDP.safeSave(modules[type].storage, state);
 
@@ -234,6 +236,7 @@
   }
   $('#projTile').onclick = () => showView('projects');
   $('#backBtn').onclick = () => {
+    if (type && window.EDPCloud) EDPCloud.unwatch(modules[type].storage);
     if (type) { save(); const from = type; type = null; showView(from === 'commissioning' ? 'projects' : 'home'); return; }
     showView('home');
   };

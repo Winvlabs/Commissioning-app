@@ -307,3 +307,5 @@ a.btn.secondary{background:#e3e8ed;color:var(--navy)}
 .rx-string-id .x{border:0;background:#fdecec;color:#b42318;border-radius:8px;width:32px;height:32px;font-size:18px}
 .rx-inv-name{font-weight:800;color:var(--navy);max-width:60%}
 .rx-photos .photos{margin-top:8px}
+.cloud-status{display:block;font-size:11px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cloud-status[data-kind=error],.cloud-status[data-kind=offline]{color:#ffd39a}

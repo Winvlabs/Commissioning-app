@@ -405,6 +405,8 @@
     const saved = await EDP.bigLoad(KEY);
     state = saved ? Object.assign(blank(), saved) : blank();
     renderAll();
+    /* same report on computer and phone */
+    if (window.EDPCloud) EDPCloud.watch(KEY, { get: () => state, apply: d => { state = Object.assign(blank(), d); EDP.bigSave(KEY, state); renderAll(); } });
     /* commissioning manager stays empty: everyone fills in their own name (6.1 filled it in automatically – undo that once) */
     EDPAuth.require().then(p => { me = p; if (!state.cmFree) { if (p && p.full_name && state.v.cm === p.full_name) state.v.cm = ''; state.cmFree = true; save(); if (active === 'project') keep(renderPanel); } });
   })();

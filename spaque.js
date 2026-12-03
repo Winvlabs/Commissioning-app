@@ -114,6 +114,7 @@
 
   /* ---------- Zone choice ---------- */
   async function showZones() {
+    if (zid && window.EDPCloud) EDPCloud.unwatch(keyOf(zid));
     zid = null; state = null;
     document.body.classList.add('zone-pick');
     $('#zoneView').classList.remove('hidden'); $('#reportView').classList.add('hidden'); $('#actions').classList.add('hidden');
@@ -133,6 +134,7 @@
   async function openZone(id) {
     const loaded = await EDP.bigLoad(keyOf(id)).catch(() => null);
     zid = id; state = prepare(loaded);
+    if (window.EDPCloud) EDPCloud.watch(keyOf(id), { get: () => state, apply: d => { state = prepare(d); EDP.bigSave(keyOf(zid), state); renderAll(); } });
     if (me && me.full_name && !state.inspector) state.inspector = me.full_name;
     save();
     GROUPS().forEach(g => want(g.image)); want(Z().map);

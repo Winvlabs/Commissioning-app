@@ -1,15 +1,15 @@
 {
-  "version": "6.2",
-  "date": "2026-12-01",
+  "version": "6.3",
+  "date": "2026-12-03",
   "notes": {
     "nl": [
-      "Rotarex Ground: inplantingsplan PV Array 1 toegevoegd – tik erop om nummers, pijlen en tekst aan te duiden"
+      "Rapporten in opbouw worden online bewaard bij je account: voorbereiden op de computer en verder werken op je gsm (of omgekeerd), met foto’s"
     ],
     "fr": [
-      "Rotarex Ground : plan d’implantation PV Array 1 ajouté – touchez-le pour ajouter numéros, flèches et texte"
+      "Les rapports en cours sont enregistrés en ligne avec votre compte : préparez sur l’ordinateur et continuez sur le téléphone (ou inversement), photos comprises"
     ],
     "en": [
-      "Rotarex Ground: layout PV Array 1 added – tap it to mark numbers, arrows and text"
+      "Reports in progress are saved online with your account: prepare on the computer and continue on your phone (or the other way round), photos included"
     ]
   }
 }
