@@ -30,7 +30,7 @@
   function load(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
 
   /* Read any image (JPEG, PNG, HEIC where the browser supports it), shrink it and return a JPEG data URL. */
-  function compressPhoto(file, max = 1280, quality = 0.7) {
+  function compressPhoto(file, max = 1280, quality = 0.62) {
     return new Promise((resolve, reject) => {
       const r = new FileReader();
       r.onerror = () => reject(new Error('read'));
@@ -60,25 +60,30 @@
     if (out.length) toast(out.length === 1 ? t('photoAdded') : t('photosAdded', { n: out.length }));
     return out;
   }
-  /* Make sure an existing data URL (e.g. an old PNG photo) is JPEG, so it fits in the PDF. */
-  const jpegCache = new Map();
+  /* Make sure an image is a compact JPEG before it goes in the PDF: PNG → JPEG, and large photos
+     (older photos, drawings, maps) are shrunk to max 1400 px / ~70 % quality so reports stay light. */
+  const jpegCache = new Map(), BIG = 260000; /* ≈ 190 kB */
   function ensureJpeg(dataUrl) {
     if (!dataUrl) return Promise.resolve(null);
-    if (/^data:image\/jpe?g/i.test(dataUrl)) return Promise.resolve(dataUrl);
+    const isJpg = /^data:image\/jpe?g/i.test(dataUrl);
+    if (isJpg && dataUrl.length < BIG) return Promise.resolve(dataUrl);
     if (jpegCache.has(dataUrl)) return Promise.resolve(jpegCache.get(dataUrl));
     return new Promise(res => {
       const im = new Image();
       im.onload = () => {
-        const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
-        const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0);
-        const j = cv.toDataURL('image/jpeg', 0.85); jpegCache.set(dataUrl, j); res(j);
+        const s = Math.min(1, 1400 / Math.max(im.width, im.height));
+        const cv = document.createElement('canvas'); cv.width = Math.round(im.width * s); cv.height = Math.round(im.height * s);
+        const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height);
+        let j = cv.toDataURL('image/jpeg', 0.7);
+        if (isJpg && j.length >= dataUrl.length) j = dataUrl; /* never make it bigger */
+        jpegCache.set(dataUrl, j); res(j);
       };
-      im.onerror = () => res(null);
+      im.onerror = () => res(isJpg ? dataUrl : null);
       im.src = dataUrl;
     });
   }
   /* Synchronous lookup (PDF is built synchronously so phone sharing keeps working). */
-  function jpegSync(d) { if (!d) return null; return /^data:image\/jpe?g/i.test(d) ? d : (jpegCache.get(d) || null); }
+  function jpegSync(d) { if (!d) return null; return jpegCache.get(d) || (/^data:image\/jpe?g/i.test(d) ? d : null); }
   /* Fetch a file from the app (works offline through the service worker) as a JPEG data URL. */
   const urlCache = new Map();
   async function imageData(url) {
@@ -136,6 +141,7 @@
   function download(blob, filename) {
     const u = URL.createObjectURL(blob), a = document.createElement('a');
     a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    toast(t('pdfSize', { mb: (blob.size / 1048576).toLocaleString(I18N.lang, { maximumFractionDigits: 1 }) }), 3000);
     setTimeout(() => URL.revokeObjectURL(u), 1500);
   }
   const safeName = s => String(s).replace(/[^a-z0-9_.-]+/gi, '_');
@@ -257,6 +263,6 @@
     global.I18N.apply();
   }
 
-  const VERSION = '6.3';
+  const VERSION = '6.4';
   global.EDP = { t, esc, today, uid, toast, safeSave, load, compressPhoto, readPhotos, ensureJpeg, jpegSync, imageData, pdfHeader, pdfFooter, deliver, download, safeName, initShell, showInstallHelp, photoPicker, bindPicker, editPhoto, bigLoad, bigSave, checkForUpdate, VERSION };
 })(window);

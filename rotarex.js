@@ -1,12 +1,14 @@
-/* EDP Reports - Commissioning Report "Rotarex Ground" (ground-mounted PV).
+/* EDP Reports - Commissioning Report per project (Rotarex Ground, Gibel France …).
+   The page sets window.CR_PROJECT (key, project name, layout plan, template version); defaults = Rotarex Ground.
    Follows the EDP Commissioning_Report_ENG template: general data, plant description, protections,
    checks on components, photographic documentation, test results and equipment overview. */
 (() => {
   'use strict';
   const { t, esc, today, uid, toast } = EDP;
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-  const KEY = 'edp-rotarex';
-  const PLAN = 'assets/rotarex-plan.jpg';
+  const P = Object.assign({ key: 'edp-rotarex', project: 'Rotarex Ground', plan: 'assets/rotarex-plan.jpg', instType: 'ground', template: 1 }, window.CR_PROJECT || {});
+  const KEY = P.key;
+  const PLAN = P.plan; /* fixed layout plan of the project, or null: then the user adds one */
   const LI = () => ({ en: 0, nl: 1, fr: 2 }[I18N.lang] ?? 0);
 
   /* ---------- Texts [EN, NL, FR] ---------- */
@@ -87,6 +89,11 @@
     ph_dcr: ['DC cable routing', 'DC-kabeltracé', 'Cheminement câbles DC'], ph_dcc: ['DC cabling', 'DC-bekabeling', 'Câblage DC'], ph_acr: ['AC cable routing', 'AC-kabeltracé', 'Cheminement câbles AC'], ph_acc: ['AC cabling', 'AC-bekabeling', 'Câblage AC'],
     ph_inverters: ['Inverters', 'Omvormers', 'Onduleurs'], ph_invfix: ['Inverter fixation', 'Bevestiging omvormer', 'Fixation onduleur'], ph_decc: ['Decoupling cabinet (closed)', 'Ontkoppelingskast (gesloten)', 'Armoire de découplage (fermée)'],
     ph_deco: ['Decoupling cabinet (open)', 'Ontkoppelingskast (open)', 'Armoire de découplage (ouverte)'], ph_commun: ['Communication (logger, Teltonika …)', 'Communicatie (logger, Teltonika …)', 'Communication (logger, Teltonika …)'],
+    ph_earthS: ['Earthing of structure', 'Aarding structuur', 'Mise à la terre de la structure'], ph_dilation: ['Dilation of structure', 'Uitzettingsvoegen structuur', 'Dilatation de la structure'],
+    ph_fixmod: ['Fixation of modules', 'Bevestiging modules', 'Fixation des modules'], ph_dcrinv: ['DC cable routing inverters', 'DC-kabeltracé omvormers', 'Cheminement câbles DC onduleurs'],
+    ph_earthinv: ['Earthing inverters', 'Aarding omvormers', 'Mise à la terre des onduleurs'], ph_commeq: ['Communication equipment', 'Communicatieapparatuur', 'Équipements de communication'],
+    planGeneric: ['Layout plan', 'Inplantingsplan', 'Plan d’implantation'],
+    planAdd: ['🖼️ Add layout plan / drawing', '🖼️ Inplantingsplan / tekening toevoegen', '🖼️ Ajouter plan / dessin'], planNone: ['No layout plan yet – add a drawing or screenshot of the plan.', 'Nog geen inplantingsplan – voeg een tekening of screenshot van het plan toe.', 'Pas encore de plan – ajoutez un dessin ou une capture du plan.'],
     ph_irr: ['Irradiation sensors', 'Instralingssensoren', 'Capteurs d’irradiation'], ph_cablecom: ['Cabling communication', 'Communicatiebekabeling', 'Câblage de communication'], ph_other: ['Other', 'Andere', 'Autres'],
     installation: ['Installation / circuit', 'Installatie / kring', 'Installation / circuit'], testV: ['Test voltage [V]', 'Testspanning [V]', 'Tension d’essai [V]'], dur: ['Duration of the test [s]', 'Duur van de test [s]', 'Durée du test [s]'],
     res: ['Resistance [GΩ]', 'Weerstand [GΩ]', 'Résistance [GΩ]'], conductors: ['Conductors', 'Geleiders', 'Conducteurs'],
@@ -117,7 +124,10 @@
     ['c38', ['k_label', 'k_fixcab', 'k_dist', 'k_fans', 'k_ac', 'k_comm', 'k_equi', 'k_visual']],
     ['c39', ['k_logger', 'k_scada', 'k_irr', 'k_label', 'k_ac', 'k_comm', 'k_platform']]
   ];
-  const PHOTO_DOC = ['ph_inter', 'ph_backup', 'ph_main', 'ph_inv', 'ph_modg', 'ph_modd', 'ph_impl', 'ph_mountg', 'ph_mountd', 'ph_ballast', 'ph_dcr', 'ph_dcc', 'ph_acr', 'ph_acc', 'ph_inverters', 'ph_invfix', 'ph_decc', 'ph_deco', 'ph_commun', 'ph_irr', 'ph_cablecom', 'ph_other'];
+  const PHOTO_DOC_V1 = ['ph_inter', 'ph_backup', 'ph_main', 'ph_inv', 'ph_modg', 'ph_modd', 'ph_impl', 'ph_mountg', 'ph_mountd', 'ph_ballast', 'ph_dcr', 'ph_dcc', 'ph_acr', 'ph_acc', 'ph_inverters', 'ph_invfix', 'ph_decc', 'ph_deco', 'ph_commun', 'ph_irr', 'ph_cablecom', 'ph_other'];
+  /* template version 2 (Gibel France): extra photo subjects for earthing, dilation and module fixation */
+  const PHOTO_DOC_V2 = ['ph_inter', 'ph_backup', 'ph_main', 'ph_inv', 'ph_modg', 'ph_modd', 'ph_impl', 'ph_mountg', 'ph_mountd', 'ph_earthS', 'ph_dilation', 'ph_fixmod', 'ph_ballast', 'ph_dcr', 'ph_dcc', 'ph_acr', 'ph_inverters', 'ph_invfix', 'ph_dcrinv', 'ph_earthinv', 'ph_decc', 'ph_deco', 'ph_commeq', 'ph_irr', 'ph_other'];
+  const PHOTO_DOC = P.template === 2 ? PHOTO_DOC_V2 : PHOTO_DOC_V1;
   const CONDUCTORS = ['L1-PE', 'L2-PE', 'L3-PE', 'L1-L2', 'L1-L3', 'L2-L3'];
 
   /* Repeating tables: columns [key, label, inputmode] */
@@ -135,7 +145,7 @@
   let state = null, logo = null, me = null, saveTimer = null, active = 'project';
   const blank = () => ({
     id: uid(),
-    v: { project: 'Rotarex Ground', date: today(), instType: 'ground', injection: 'yes', mTech: 'mono', designOk: '' },
+    v: { project: P.project, date: today(), instType: P.instType || '', injection: 'yes', mTech: 'mono', designOk: '' },
     overview: [],
     areas: [{}, {}], breakers: [{}, {}],
     cabinets: [{ eq: 'eq_backup' }, { eq: 'eq_main' }, { eq: 'eq_inv1' }, { eq: 'eq_inv2' }],
@@ -164,7 +174,7 @@
       F('nDecoup', { mode: 'numeric' }), F('access'), F('height', { mode: 'decimal', show: s => s.instType !== 'ground' }), F('soiling'), F('security'), CH('sld', ['yes', 'no']),
       { head: 's21' }, CH('designOk', ['yes', 'no']), F('designNote', { type: 'textarea', show: s => s.designOk === 'no' }),
       { head: 's22' }, F('mBrand'), F('mType'), F('mPower', { mode: 'decimal' }), CH('mTech', ['mono', 'poly', 'thin']), F('mCount', { mode: 'numeric' }),
-      F('vmp', { mode: 'decimal' }), F('imp', { mode: 'decimal' }), F('voc', { mode: 'decimal' }), F('isc', { mode: 'decimal' }), F('dims'), F('cable', { mode: 'decimal' }),
+      F('vmp', { mode: 'decimal' }), F('imp', { mode: 'decimal' }), F('voc', { mode: 'decimal' }), F('isc', { mode: 'decimal' }), F('dims'), F('cable', { mode: 'decimal', show: () => P.template !== 2 }),
       { table: 'areas' }] },
     { id: 'prot', tab: 'tabProt', items: [{ table: 'breakers' }, { cabinets: true }] },
     { id: 'checks', tab: 'tabChecks', items: [{ checks: true }] },
@@ -191,9 +201,12 @@
     const s = Object.assign({}, state.v);
     if (it.show && !it.show(s)) return '';
     if (it.head) return `<h3 class="sv-head">${esc(tx(it.head))}</h3>`;
-    if (it.overview) return `<div class="sv-overview"><h3 class="sv-head">${esc(tx('plan'))}</h3><div class="schema-box" id="planBox"><img src="${state.plan || PLAN}" alt="${esc(tx('plan'))}"></div>
-        <div class="photo-actions"><button type="button" class="btn compact" id="planEdit">${esc(tx('planEdit'))}</button>${state.plan ? `<button type="button" class="btn secondary compact" id="planReset">${esc(tx('planReset'))}</button>` : ''}</div>
-        <h3 class="sv-head">${esc(tx('overview'))}</h3><div class="photo-actions"><button type="button" class="btn compact" id="mapBtn">${esc(tx('addMap'))}</button></div>${photoStrip(state.overview, 'overview')}</div>`;
+    if (it.overview) { const base = state.planBase || PLAN; return `<div class="sv-overview"><h3 class="sv-head">${esc(tx(PLAN ? 'plan' : 'planGeneric'))}</h3>
+        ${base || state.plan ? `<div class="schema-box" id="planBox"><img src="${state.plan || base}" alt="${esc(tx('plan'))}"></div>` : `<p class="muted small">${esc(tx('planNone'))}</p>`}
+        <div class="photo-actions">${base || state.plan ? `<button type="button" class="btn compact" id="planEdit">${esc(tx('planEdit'))}</button>` : ''}
+          ${PLAN ? '' : `<label class="btn secondary compact"><span>${esc(tx('planAdd'))}</span><input type="file" accept="image/*" id="planFile" hidden></label>`}
+          ${state.plan && (PLAN || state.planBase) ? `<button type="button" class="btn secondary compact" id="planReset">${esc(tx('planReset'))}</button>` : ''}</div>
+        <h3 class="sv-head">${esc(tx('overview'))}</h3><div class="photo-actions"><button type="button" class="btn compact" id="mapBtn">${esc(tx('addMap'))}</button></div>${photoStrip(state.overview, 'overview')}</div>`; }
     if (it.table) return tableHtml(it.table);
     if (it.cabinets) return `<h3 class="sv-head">${esc(tx('s251'))}</h3>${state.cabinets.map((c, i) => `<div class="rx-row"><div class="rx-row-head"><strong>${esc(tx(c.eq))}</strong></div><div class="rx-grid">
         ${[['cab', 'cabId'], ...(c.eq.startsWith('eq_inv') ? [['prot', 'protType']] : []), ['brand', 'brand'], ['model', 'model'], ['maxI', 'maxI', 'decimal']].map(([k, lk, mode]) => `<label><span>${esc(tx(lk))}</span><input ${mode ? `inputmode="${mode}"` : ''} data-cab="${i}" data-k="${k}" value="${esc(c[k] || '')}"></label>`).join('')}
@@ -256,13 +269,19 @@
     if (pe) {
       const edit = async () => {
         /* keep the separate marks so they can still be moved or changed later */
-        const editable = !state.plan || Array.isArray(state.planOps); let ops = null;
-        const d = await EDPTools.annotate(editable ? PLAN : state.plan, { max: 2000, tool: 'num', ops: editable ? state.planOps : null, keepOps: o => { ops = o; } });
+        const base = state.planBase || PLAN, editable = !state.plan || Array.isArray(state.planOps); let ops = null;
+        const d = await EDPTools.annotate(editable ? base : state.plan, { max: 2000, tool: 'num', ops: editable ? state.planOps : null, keepOps: o => { ops = o; } });
         if (d) { state.plan = d; state.planOps = editable ? ops : null; save(); rerender(); }
       };
-      pe.onclick = edit; $('#planBox').onclick = edit;
+      pe.onclick = edit; const pb = $('#planBox'); if (pb) pb.onclick = edit;
       const pr = $('#planReset'); if (pr) pr.onclick = () => { if (confirm(t('drawClearConfirm'))) { state.plan = null; state.planOps = null; save(); rerender(); } };
     }
+    /* project without a fixed plan: the user adds the layout drawing once (kept as the clean base) */
+    const pf = $('#planFile'); if (pf) pf.onchange = async e => {
+      const f = [...e.target.files]; e.target.value = ''; if (!f.length) return;
+      const [ph] = await EDP.readPhotos(f.slice(0, 1)); if (!ph) return;
+      state.planBase = ph.data; state.plan = null; state.planOps = null; save(); rerender();
+    };
     const mb = $('#mapBtn'); if (mb) mb.onclick = async () => {
       const r = await EDPTools.mapCapture({ query: [val('street'), val('city'), val('country')].filter(Boolean).join(', '), lat: state.geo && state.geo.lat, lon: state.geo && state.geo.lon });
       if (r) { state.overview.push({ data: r.data, caption: '' }); state.geo = { lat: r.lat, lon: r.lon }; save(); rerender(); }
@@ -284,7 +303,7 @@
   }
 
   /* ---------- PDF ---------- */
-  const allImages = () => [...(state.plan ? [{ data: state.plan }] : []), ...state.overview, ...Object.values(state.checks).flat().flatMap(c => c.photos), ...Object.values(state.photoDoc).flat()].map(p => p.data);
+  const allImages = () => [...(state.plan ? [{ data: state.plan }] : []), ...(state.planBase ? [{ data: state.planBase }] : []), ...state.overview, ...Object.values(state.checks).flat().flatMap(c => c.photos), ...Object.values(state.photoDoc).flat()].map(p => p.data);
   function pdfBlob() {
     const title = tx('title'), doc = new TinyPDF({ title: 'Commissioning Report' });
     const C = { navy: '#272e3b', teal: '#14a9bb', ink: '#17212b', muted: '#5f6c78', line: '#d9e1e7', red: '#b42318', green: '#1f7a3d', head: '#173f4a' }, M = 15, W = 180;
@@ -328,7 +347,7 @@
     doc.text(val('project') || '—', M, y + 4, 20, 'bold', C.navy); y += 12;
     doc.text(tx('title'), M, y, 12, 'bold', C.teal); y += 6;
     if (val('date')) { doc.text(new Date(val('date')).toLocaleDateString(I18N.lang), M, y, 10, 'normal', C.muted); y += 6; }
-    y += 2; const pl = state.plan || planData; if (pl) img(pl, 140, tx('plan')); state.overview.forEach(p => img(p.data, 150, p.caption));
+    y += 2; const pl = state.plan || state.planBase || planData; if (pl) img(pl, 140, tx(PLAN ? 'plan' : 'planGeneric')); state.overview.forEach(p => img(p.data, 150, p.caption));
     SECTIONS.forEach(sec => sec.items.forEach(it => {
       const s = Object.assign({}, state.v);
       if (it.show && !it.show(s)) return;
@@ -386,7 +405,7 @@
     EDP.pdfFooter(doc);
     return doc.output();
   }
-  const pdfName = () => EDP.safeName(`Commissioning_Report_${val('project') || 'Rotarex_Ground'}_${(val('date') || today()).replace(/-/g, '')}.pdf`);
+  const pdfName = () => EDP.safeName(`Commissioning_Report_${val('project') || P.project}_${(val('date') || today()).replace(/-/g, '')}.pdf`);
   async function makePdf() {
     if (!val('project').trim()) { toast(t('projectRequired'), 3500); active = 'project'; renderTabs(); renderPanel(); const f = $('#projectField'); if (f) { f.classList.add('invalid'); f.focus(); } return null; }
     await Promise.all(allImages().map(d => EDP.ensureJpeg(d)));
@@ -400,7 +419,7 @@
   I18N.onChange(renderAll);
   EDP.initShell();
   EDP.imageData('assets/edp-logo.jpg').then(d => { logo = d; });
-  let planData = null; EDP.imageData(PLAN).then(d => { planData = d; });
+  let planData = null; if (PLAN) EDP.imageData(PLAN).then(d => { planData = d; });
   (async () => {
     const saved = await EDP.bigLoad(KEY);
     state = saved ? Object.assign(blank(), saved) : blank();

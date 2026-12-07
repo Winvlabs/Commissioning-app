@@ -5,6 +5,12 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = rej; i.src = src; });
 
+  /* Saved drawings are scaled down for a light report (the editor itself keeps more pixels for drawing). */
+  function exportJpeg(cv, max, q) {
+    const s = Math.min(1, max / Math.max(cv.width, cv.height)); if (s >= 1) return cv.toDataURL('image/jpeg', q);
+    const o = document.createElement('canvas'); o.width = Math.round(cv.width * s); o.height = Math.round(cv.height * s);
+    const c = o.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(cv, 0, 0, o.width, o.height); return o.toDataURL('image/jpeg', q);
+  }
   /* ======================= Drawing editor ======================= */
   const COLORS = ['#e5322d', '#ffd400', '#2fae4e', '#1e88e5', '#ffffff', '#111111'];
   const TOOLS = [['pen', '✏️'], ['text', 'T'], ['move', '✋'], ['arrow', '➜'], ['rect', '▭'], ['num', '①']];
@@ -169,7 +175,7 @@
       m.querySelector('[data-act=undo]').onclick = () => { commitText(); if (hist.length) { ops = JSON.parse(hist.pop()); redraw(); } };
       m.querySelector('[data-act=clear]').onclick = () => { commitText(); if (!ops.length || confirm(t('drawClearConfirm'))) { snap(); ops = []; redraw(); } };
       m.querySelector('[data-act=cancel]').onclick = () => { commitText(true); if (!hist.length || confirm(t('drawDiscard'))) close(null); };
-      m.querySelector('[data-act=save]').onclick = () => { commitText(); cur = null; drag = null; redraw(); if (opts.keepOps) opts.keepOps(JSON.parse(JSON.stringify(ops))); close(cv.toDataURL('image/jpeg', opts.quality || 0.82)); };
+      m.querySelector('[data-act=save]').onclick = () => { commitText(); cur = null; drag = null; redraw(); if (opts.keepOps) opts.keepOps(JSON.parse(JSON.stringify(ops))); close(exportJpeg(cv, opts.out || 1600, opts.quality || 0.72)); };
     });
   }
 
@@ -273,7 +279,7 @@
         const credit = LAYERS[st.layer].credit, tw = oc.measureText(credit).width; oc.fillRect(out.width - tw - fs, out.height - fs * 1.6, tw + fs, fs * 1.6);
         oc.fillStyle = '#333'; oc.textBaseline = 'middle'; oc.fillText(credit, out.width - tw - fs / 2, out.height - fs * .8);
         let data;
-        try { data = out.toDataURL('image/jpeg', 0.85); } catch (e) { msg(t('mapCaptureFail')); return; }
+        try { data = out.toDataURL('image/jpeg', 0.75); } catch (e) { msg(t('mapCaptureFail')); return; }
         m.style.display = 'none';
         const drawn = await annotate(data, { tool: 'num', hint: t('mapDrawHint') });
         if (drawn) close({ data: drawn, lat: st.lat, lon: st.lon, z: st.z }); else m.style.display = '';

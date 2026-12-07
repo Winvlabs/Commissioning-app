@@ -197,7 +197,7 @@
       const edit = async () => {
         /* keep the separate texts/lines so they can still be moved or changed later */
         const editable = !state.schema || Array.isArray(state.schemaOps); let newOps = null;
-        const d = await EDPTools.annotate(editable ? 'assets/survey-ac-schema.jpg' : state.schema, { max: 2400, tool: 'pen', form: true, ops: editable ? state.schemaOps : null, keepOps: o => { newOps = o; } });
+        const d = await EDPTools.annotate(editable ? 'assets/survey-ac-schema.jpg' : state.schema, { max: 2400, out: 2200, quality: 0.8, tool: 'pen', form: true, ops: editable ? state.schemaOps : null, keepOps: o => { newOps = o; } });
         if (d) { state.schema = d; state.schemaOps = editable ? newOps : null; save(); keep(renderPanel); }
       };
       se.onclick = edit; $('#schemaBox').onclick = edit;
