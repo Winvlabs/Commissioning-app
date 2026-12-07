@@ -1,15 +1,15 @@
 {
-  "version": "6.6",
+  "version": "6.7",
   "date": "2026-12-07",
   "notes": {
     "nl": [
-      "Gibel France: plan en projectgegevens ingevuld; DC-metingen per string verwijderd (zoals in het nieuwe sjabloon)"
+      "Commissioningrapporten (Rotarex, Gibel): ✏️ Lijst bewerken bij controles, fotodocumentatie en kastuitrusting – items hernoemen, verwijderen of toevoegen"
     ],
     "fr": [
-      "Gibel France : plan et données du projet pré-remplis ; mesures DC par string supprimées (comme dans le nouveau modèle)"
+      "Rapports de mise en service (Rotarex, Gibel) : ✏️ Modifier la liste pour contrôles, photos et équipement des armoires – renommer, supprimer ou ajouter"
     ],
     "en": [
-      "Gibel France: layout plan and project data pre-filled; DC string measurements removed (as in the new template)"
+      "Commissioning reports (Rotarex, Gibel): ✏️ Edit list for checks, photo documentation and cabinet equipment – rename, remove or add items"
     ]
   }
 }

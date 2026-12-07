@@ -309,3 +309,12 @@ a.btn.secondary{background:#e3e8ed;color:var(--navy)}
 .rx-photos .photos{margin-top:8px}
 .cloud-status{display:block;font-size:11px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cloud-status[data-kind=error],.cloud-status[data-kind=offline]{color:#ffd39a}
+.rx-head-btns{display:inline-flex;gap:14px;align-items:center}
+.sv-head .rx-edit,.rx-check-head .link{background:none;border:0;color:#0b6b77;font-weight:800;font-size:13px;padding:4px 0;white-space:nowrap}
+.rx-editlist{display:flex;flex-direction:column;gap:8px;padding:10px;border:2px dashed #14a9bb;border-radius:14px;background:#f4fbfc}
+.rx-edititem{display:flex;gap:8px;align-items:center}
+.rx-edititem input{flex:1}
+.rx-edititem .rx-num{min-width:22px;font-weight:800;color:var(--muted);text-align:right}
+.rx-edititem .rx-rm{border:0;background:#fdecec;border-radius:9px;width:40px;height:40px;font-size:17px;flex:none}
+.rx-addli{align-self:flex-start}
+.rx-check-head{flex-wrap:wrap;gap:4px 12px}

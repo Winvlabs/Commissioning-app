@@ -102,7 +102,10 @@
     nDev: ['Number of devices connected', 'Aantal aangesloten toestellen', 'Nombre d’appareils connectés'], ip: ['IP', 'IP', 'IP'], userpass: ['Username and password', 'Gebruikersnaam en wachtwoord', 'Utilisateur et mot de passe'],
     string: ['String', 'String', 'String'], mppt: ['MPPT', 'MPPT', 'MPPT'], modPerString: ['Nº modules', 'Aantal modules', 'Nb modules'], vocM: ['Voc [V]', 'Voc [V]', 'Voc [V]'], iscM: ['Isc [A]', 'Isc [A]', 'Isc [A]'],
     riso: ['R insulation [MΩ]', 'R isolatie [MΩ]', 'R isolement [MΩ]'], addRow: ['+ Add', '+ Toevoegen', '+ Ajouter'], addInv: ['+ Inverter', '+ Omvormer', '+ Onduleur'], addString: ['+ String', '+ String', '+ String'],
-    delRow: ['Remove', 'Verwijderen', 'Supprimer'], confirmDel: ['Remove this item?', 'Dit item verwijderen?', 'Supprimer cet élément ?'],
+    delRow: ['Remove', 'Verwijderen', 'Supprimer'],
+    editList: ['✏️ Edit list', '✏️ Lijst bewerken', '✏️ Modifier la liste'], editDone: ['✓ Done', '✓ Klaar', '✓ Terminé'],
+    addItem: ['+ Add item', '+ Item toevoegen', '+ Ajouter un élément'], newItem: ['New item', 'Nieuw item', 'Nouvel élément'],
+    confirmDelData: ['This item already has data or photos. Remove it anyway?', 'Dit item heeft al gegevens of foto’s. Toch verwijderen?', 'Cet élément contient déjà des données ou photos. Supprimer quand même ?'], confirmDel: ['Remove this item?', 'Dit item verwijderen?', 'Supprimer cet élément ?'],
     confirmNew: ['Start a new commissioning report? All entered data and photos are cleared.', 'Nieuw commissioningrapport starten? Alle ingevulde gegevens en foto’s worden gewist.', 'Démarrer un nouveau rapport ? Toutes les données et photos sont effacées.'],
     caption: ['Description', 'Beschrijving', 'Description'], none: ['—', '—', '—'], yes: ['Yes', 'Ja', 'Oui'], no: ['No', 'Nee', 'Non'],
     o_roof: ['Roof', 'Dak', 'Toit'], o_carport: ['Carport', 'Carport', 'Carport'], o_ground: ['Ground', 'Grond', 'Sol'], o_south: ['South', 'Zuid', 'Sud'], o_ew: ['East/West', 'Oost/West', 'Est/Ouest'],
@@ -150,7 +153,7 @@
     areas: [{}, {}], breakers: [{}, {}],
     cabinets: [{ eq: 'eq_backup' }, { eq: 'eq_main' }, { eq: 'eq_inv1' }, { eq: 'eq_inv2' }],
     checks: Object.fromEntries(CHECKS.map(([s, keys]) => [s, keys.map(k => ({ k, st: '', note: '', photos: [] }))])),
-    photoDoc: Object.fromEntries(PHOTO_DOC.map(k => [k, []])),
+    photoDoc: Object.fromEntries(PHOTO_DOC.map(k => [k, []])), photoSubjects: PHOTO_DOC.map(k => ({ id: k, k })),
     insulation: [{ name: '', v: '1000', d: '60', r: {} }],
     inverters: [{ id: `${tx('invId')} 1` }], routers: [{ id: 'Router', brand: 'Teltonika', model: 'RUT240' }],
     counters: [{ id: 'kWh counter 1' }, { id: 'kWh counter 2' }, { id: 'kWh counter 3' }], loggers: [{ id: 'Data logger' }], interprot: [{}],
@@ -183,6 +186,18 @@
     { id: 'equip', tab: 'tabEquip', items: [{ table: 'inverters' }, { table: 'routers' }, { table: 'counters' }, { table: 'loggers' }, { table: 'interprot' }, { head: 'comments' }, F('notes', { type: 'textarea', rows: 5, label: 'comments' })] }
   ];
   const label = it => tx(it.label || it.k);
+  /* ---------- editable lists (✏️): rename, remove or add items where they apply ---------- */
+  const nameOf = o => o.label || tx(o.k || o.eq);
+  const editing = new Set();
+  const editBtn = id => `<button type="button" class="link rx-edit" data-edit="${id}">${esc(editing.has(id) ? tx('editDone') : tx('editList'))}</button>`;
+  const editRows = (id, items) => `<div class="rx-editlist" data-list="${id}">${items.map((o, i) => `<div class="rx-edititem"><span class="rx-num">${i + 1}</span><input data-li="${i}" value="${esc(nameOf(o))}"><button type="button" class="x rx-rm" data-li="${i}" title="${esc(tx('delRow'))}">🗑</button></div>`).join('')}
+      <button type="button" class="btn secondary compact rx-addli">${esc(tx('addItem'))}</button></div>`;
+  function listOf(id) {
+    if (id === 'cab') return state.cabinets;
+    if (id === 'photos') return state.photoSubjects;
+    return state.checks[id.slice(7)];
+  }
+  const hasData = o => !!(o.st || o.note || (o.photos && o.photos.length) || (o.id && (state.photoDoc[o.id] || []).length) || o.brand || o.model || o.cab);
   const fieldHtml = it => {
     const v = it.k === 'notes' ? state.notes : val(it.k), lab = `<span class="sv-label">${esc(label(it))}${it.req ? ' *' : ''}</span>`;
     if (it.type === 'textarea') return `<label class="sv-field wide">${lab}<textarea rows="${it.rows || 3}" data-v="${it.k}">${esc(v)}</textarea></label>`;
@@ -208,14 +223,14 @@
           ${state.plan && (PLAN || state.planBase) ? `<button type="button" class="btn secondary compact" id="planReset">${esc(tx('planReset'))}</button>` : ''}</div>
         <h3 class="sv-head">${esc(tx('overview'))}</h3><div class="photo-actions"><button type="button" class="btn compact" id="mapBtn">${esc(tx('addMap'))}</button></div>${photoStrip(state.overview, 'overview')}</div>`; }
     if (it.table) return tableHtml(it.table);
-    if (it.cabinets) return `<h3 class="sv-head">${esc(tx('s251'))}</h3>${state.cabinets.map((c, i) => `<div class="rx-row"><div class="rx-row-head"><strong>${esc(tx(c.eq))}</strong></div><div class="rx-grid">
-        ${[['cab', 'cabId'], ...(c.eq.startsWith('eq_inv') ? [['prot', 'protType']] : []), ['brand', 'brand'], ['model', 'model'], ['maxI', 'maxI', 'decimal']].map(([k, lk, mode]) => `<label><span>${esc(tx(lk))}</span><input ${mode ? `inputmode="${mode}"` : ''} data-cab="${i}" data-k="${k}" value="${esc(c[k] || '')}"></label>`).join('')}
+    if (it.cabinets) return `<h3 class="sv-head rx-check-head">${esc(tx('s251'))}${editBtn('cab')}</h3>${editing.has('cab') ? editRows('cab', state.cabinets) : state.cabinets.map((c, i) => `<div class="rx-row"><div class="rx-row-head"><strong>${esc(nameOf(c))}</strong></div><div class="rx-grid">
+        ${[['cab', 'cabId'], ...(String(c.eq).startsWith('eq_inv') || c.eq === 'custom' ? [['prot', 'protType']] : []), ['brand', 'brand'], ['model', 'model'], ['maxI', 'maxI', 'decimal']].map(([k, lk, mode]) => `<label><span>${esc(tx(lk))}</span><input ${mode ? `inputmode="${mode}"` : ''} data-cab="${i}" data-k="${k}" value="${esc(c[k] || '')}"></label>`).join('')}
         <label class="wide"><span>${esc(tx('comments'))}</span><textarea rows="2" data-cab="${i}" data-k="comment">${esc(c.comment || '')}</textarea></label></div></div>`).join('')}`;
-    if (it.checks) return CHECKS.map(([sec, keys]) => `<h3 class="sv-head rx-check-head">${esc(tx(sec))}<button type="button" class="link rx-allc" data-sec="${sec}">${esc(tx('allConform'))}</button></h3>` + state.checks[sec].map((c, i) => `<div class="check ${c.st === 'NC' ? 'nok' : ''}" data-sec="${sec}" data-i="${i}">
-        <div class="rowtop"><span class="title">${i + 1}. ${esc(tx(c.k))}</span></div>
+    if (it.checks) return CHECKS.map(([sec, keys]) => `<h3 class="sv-head rx-check-head">${esc(tx(sec))}<span class="rx-head-btns">${editing.has('checks:' + sec) ? '' : `<button type="button" class="link rx-allc" data-sec="${sec}">${esc(tx('allConform'))}</button>`}${editBtn('checks:' + sec)}</span></h3>` + (editing.has('checks:' + sec) ? editRows('checks:' + sec, state.checks[sec]) : state.checks[sec].map((c, i) => `<div class="check ${c.st === 'NC' ? 'nok' : ''}" data-sec="${sec}" data-i="${i}">
+        <div class="rowtop"><span class="title">${i + 1}. ${esc(nameOf(c))}</span></div>
         <div class="status">${['C', 'NC', 'NA'].map(v => `<button type="button" data-st="${v}" class="${c.st === v ? 'sel ' + (v === 'C' ? 'ok' : v === 'NC' ? 'nok' : 'na') : ''}">${esc(tx('st_' + v))}</button>`).join('')}</div>
-        <textarea rows="2" placeholder="${esc(tx('remark'))}" data-note>${esc(c.note)}</textarea>${photoStrip(c.photos, `checks.${sec}.${i}.photos`)}</div>`).join('')).join('');
-    if (it.photoDoc) return `<h3 class="sv-head">${esc(tx('s310'))}</h3>` + PHOTO_DOC.map(k => `<div class="rx-row"><div class="rx-row-head"><strong>${esc(tx(k))}</strong><small class="muted">${state.photoDoc[k].length || ''}</small></div>${photoStrip(state.photoDoc[k], `photoDoc.${k}`)}</div>`).join('');
+        <textarea rows="2" placeholder="${esc(tx('remark'))}" data-note>${esc(c.note)}</textarea>${photoStrip(c.photos, `checks.${sec}.${i}.photos`)}</div>`).join(''))).join('');
+    if (it.photoDoc) return `<h3 class="sv-head rx-check-head">${esc(tx('s310'))}${editBtn('photos')}</h3>` + (editing.has('photos') ? editRows('photos', state.photoSubjects) : state.photoSubjects.map(o => `<div class="rx-row"><div class="rx-row-head"><strong>${esc(nameOf(o))}</strong><small class="muted">${state.photoDoc[o.id].length || ''}</small></div>${photoStrip(state.photoDoc[o.id], `photoDoc.${o.id}`)}</div>`).join(''));
     if (it.insulation) return `<h3 class="sv-head">${esc(tx('s411'))}</h3>${state.insulation.map((b, i) => `<div class="rx-row"><div class="rx-row-head"><strong>${esc(b.name || tx('installation') + ' ' + (i + 1))}</strong><button type="button" class="link rx-del-ins" data-i="${i}">${esc(tx('delRow'))}</button></div>
         <div class="rx-grid"><label class="wide"><span>${esc(tx('installation'))}</span><input data-ins="${i}" data-k="name" value="${esc(b.name || '')}"></label>
         <label><span>${esc(tx('testV'))}</span><input inputmode="numeric" data-ins="${i}" data-k="v" value="${esc(b.v || '')}"></label><label><span>${esc(tx('dur'))}</span><input inputmode="numeric" data-ins="${i}" data-k="d" value="${esc(b.d || '')}"></label></div>
@@ -240,6 +255,27 @@
   }
   const rerender = () => keep(renderPanel);
   function bind() {
+    $$('.rx-edit').forEach(b => b.onclick = () => { const id = b.dataset.edit; editing.has(id) ? editing.delete(id) : editing.add(id); rerender(); });
+    $$('.rx-editlist').forEach(box => {
+      const id = box.dataset.list, list = listOf(id);
+      box.querySelectorAll('input[data-li]').forEach(inp => inp.oninput = () => {
+        const o = list[Number(inp.dataset.li)], v = inp.value.trim(), orig = o.k || o.eq;
+        if (v && (!orig || orig === 'custom' || v !== tx(orig))) o.label = v; else delete o.label; save();
+      });
+      box.querySelectorAll('.rx-rm').forEach(b => b.onclick = () => {
+        const i = Number(b.dataset.li), o = list[i];
+        if (hasData(o) && !confirm(tx('confirmDelData'))) return;
+        list.splice(i, 1); if (id === 'photos') delete state.photoDoc[o.id]; save(); rerender();
+      });
+      box.querySelector('.rx-addli').onclick = () => {
+        const label = tx('newItem') + ' ' + (list.length + 1);
+        if (id === 'cab') list.push({ eq: 'custom', label });
+        else if (id === 'photos') { const nid = 'u' + uid(); list.push({ id: nid, label }); state.photoDoc[nid] = []; }
+        else list.push({ label, st: '', note: '', photos: [] });
+        save(); rerender();
+        const ins = $$(`.rx-editlist[data-list="${id}"] input[data-li]`); const last = ins[ins.length - 1]; if (last) { last.focus(); last.select(); }
+      };
+    });
     $$('[data-v]').forEach(el => el.oninput = el.onchange = () => { if (el.dataset.v === 'notes') state.notes = el.value; else state.v[el.dataset.v] = el.value; el.classList.remove('invalid'); save(); });
     $$('[data-c]').forEach(b => b.onclick = () => { const k = b.dataset.c; state.v[k] = state.v[k] === b.dataset.o ? '' : b.dataset.o; save(); rerender(); });
     $$('[data-t]').forEach(el => el.oninput = () => { state[el.dataset.t][Number(el.dataset.i)][el.dataset.k] = el.value; save(); });
@@ -364,7 +400,7 @@
       if (it.cabinets) {
         sub(tx('s251'));
         table([{ h: tx('type'), w: 1.5 }, { h: tx('cabId'), w: 1.2 }, { h: tx('protType'), w: 1.1 }, { h: tx('brand'), w: 1 }, { h: tx('model'), w: 1 }, { h: tx('maxI'), w: .8 }, { h: tx('comments'), w: 1.6 }],
-          state.cabinets.map(c => [tx(c.eq), c.cab || '', c.prot || '', c.brand || '', c.model || '', c.maxI || '', c.comment || '']));
+          state.cabinets.map(c => [nameOf(c), c.cab || '', c.prot || '', c.brand || '', c.model || '', c.maxI || '', c.comment || '']));
         return;
       }
       if (it.checks) {
@@ -372,14 +408,14 @@
         CHECKS.forEach(([secK]) => {
           sub(tx(secK));
           table([{ h: '#', w: .3 }, { h: 'Points to check', w: 2.6 }, { h: 'Conform / Not conform / NA', w: 1.4 }, { h: tx('remark'), w: 2.4 }],
-            state.checks[secK].map((c, i) => [String(i + 1), tx(c.k), c.st ? tx('st_' + c.st) : tx('notChecked'), c.note || '']));
-          state.checks[secK].forEach(c => c.photos.forEach(p => img(p.data, 70, `${tx(secK)} – ${tx(c.k)}${p.caption ? ' – ' + p.caption : ''}`)));
+            state.checks[secK].map((c, i) => [String(i + 1), nameOf(c), c.st ? tx('st_' + c.st) : tx('notChecked'), c.note || '']));
+          state.checks[secK].forEach(c => c.photos.forEach(p => img(p.data, 70, `${tx(secK)} – ${nameOf(c)}${p.caption ? ' – ' + p.caption : ''}`)));
         });
         return;
       }
       if (it.photoDoc) {
         sub(tx('s310'));
-        PHOTO_DOC.forEach(k => { const a = state.photoDoc[k]; if (!a.length) return; ensure(20); doc.text(tx(k), M, y, 9, 'bold', C.ink); y += 5; a.forEach(p => img(p.data, 85, p.caption)); });
+        state.photoSubjects.forEach(o => { const a = state.photoDoc[o.id] || []; if (!a.length) return; ensure(20); doc.text(nameOf(o), M, y, 9, 'bold', C.ink); y += 5; a.forEach(p => img(p.data, 85, p.caption)); });
         return;
       }
       if (it.insulation) {
@@ -423,6 +459,9 @@
   (async () => {
     const saved = await EDP.bigLoad(KEY);
     state = saved ? Object.assign(blank(), saved) : blank();
+    /* older drafts: photo subjects become an editable list */
+    if (!saved || !saved.photoSubjects) state.photoSubjects = PHOTO_DOC.map(k => ({ id: k, k }));
+    state.photoSubjects.forEach(o => { state.photoDoc[o.id] ??= []; });
     /* project data from the layout plan: fill in what is still empty */
     Object.entries(P.defaults || {}).forEach(([k, v]) => { if (!(state.v[k] || '').trim()) state.v[k] = v; });
     renderAll();
