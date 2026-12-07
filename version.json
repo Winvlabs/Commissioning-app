@@ -1,18 +1,15 @@
 {
-  "version": "6.4",
+  "version": "6.5",
   "date": "2026-12-07",
   "notes": {
     "nl": [
-      "Nieuw onder Projectrapporten: Commissioningrapport Gibel France (nieuw EDP-sjabloon)",
-      "Lichtere rapporten: foto’s, tekeningen en kaarten worden automatisch verkleind (een gsm-foto van 3–5 MB wordt ± 0,2 MB); bij het downloaden zie je hoe groot de PDF is"
+      "Gibel France: inplantingsplan toegevoegd en projectgegevens (adres, klant, modules, vermogen) vooraf ingevuld"
     ],
     "fr": [
-      "Nouveau dans Rapports de projet : rapport de mise en service Gibel France (nouveau modèle EDP)",
-      "Rapports plus légers : photos, dessins et cartes sont réduits automatiquement (une photo de 3–5 Mo devient ± 0,2 Mo) ; la taille du PDF s’affiche au téléchargement"
+      "Gibel France : plan d’implantation ajouté et données du projet (adresse, client, modules, puissance) pré-remplies"
     ],
     "en": [
-      "New under Project Reports: Commissioning report Gibel France (new EDP template)",
-      "Lighter reports: photos, drawings and maps are reduced automatically (a 3–5 MB phone photo becomes ± 0.2 MB); the PDF size is shown when downloading"
+      "Gibel France: layout plan added and project data (address, client, modules, power) pre-filled"
     ]
   }
 }

@@ -145,7 +145,7 @@
   let state = null, logo = null, me = null, saveTimer = null, active = 'project';
   const blank = () => ({
     id: uid(),
-    v: { project: P.project, date: today(), instType: P.instType || '', injection: 'yes', mTech: 'mono', designOk: '' },
+    v: { project: P.project, date: today(), instType: P.instType || '', injection: 'yes', mTech: 'mono', designOk: '', ...(P.defaults || {}) },
     overview: [],
     areas: [{}, {}], breakers: [{}, {}],
     cabinets: [{ eq: 'eq_backup' }, { eq: 'eq_main' }, { eq: 'eq_inv1' }, { eq: 'eq_inv2' }],
@@ -201,7 +201,7 @@
     const s = Object.assign({}, state.v);
     if (it.show && !it.show(s)) return '';
     if (it.head) return `<h3 class="sv-head">${esc(tx(it.head))}</h3>`;
-    if (it.overview) { const base = state.planBase || PLAN; return `<div class="sv-overview"><h3 class="sv-head">${esc(tx(PLAN ? 'plan' : 'planGeneric'))}</h3>
+    if (it.overview) { const base = state.planBase || PLAN; return `<div class="sv-overview"><h3 class="sv-head">${esc(tx(P.planLabel || (PLAN ? 'plan' : 'planGeneric')))}</h3>
         ${base || state.plan ? `<div class="schema-box" id="planBox"><img src="${state.plan || base}" alt="${esc(tx('plan'))}"></div>` : `<p class="muted small">${esc(tx('planNone'))}</p>`}
         <div class="photo-actions">${base || state.plan ? `<button type="button" class="btn compact" id="planEdit">${esc(tx('planEdit'))}</button>` : ''}
           ${PLAN ? '' : `<label class="btn secondary compact"><span>${esc(tx('planAdd'))}</span><input type="file" accept="image/*" id="planFile" hidden></label>`}
@@ -347,7 +347,7 @@
     doc.text(val('project') || '—', M, y + 4, 20, 'bold', C.navy); y += 12;
     doc.text(tx('title'), M, y, 12, 'bold', C.teal); y += 6;
     if (val('date')) { doc.text(new Date(val('date')).toLocaleDateString(I18N.lang), M, y, 10, 'normal', C.muted); y += 6; }
-    y += 2; const pl = state.plan || state.planBase || planData; if (pl) img(pl, 140, tx(PLAN ? 'plan' : 'planGeneric')); state.overview.forEach(p => img(p.data, 150, p.caption));
+    y += 2; const pl = state.plan || state.planBase || planData; if (pl) img(pl, 140, tx(P.planLabel || (PLAN ? 'plan' : 'planGeneric'))); state.overview.forEach(p => img(p.data, 150, p.caption));
     SECTIONS.forEach(sec => sec.items.forEach(it => {
       const s = Object.assign({}, state.v);
       if (it.show && !it.show(s)) return;
@@ -423,6 +423,8 @@
   (async () => {
     const saved = await EDP.bigLoad(KEY);
     state = saved ? Object.assign(blank(), saved) : blank();
+    /* project data from the layout plan: fill in what is still empty */
+    Object.entries(P.defaults || {}).forEach(([k, v]) => { if (!(state.v[k] || '').trim()) state.v[k] = v; });
     renderAll();
     /* same report on computer and phone */
     if (window.EDPCloud) EDPCloud.watch(KEY, { get: () => state, apply: d => { state = Object.assign(blank(), d); EDP.bigSave(KEY, state); renderAll(); } });
