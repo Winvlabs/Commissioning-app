@@ -179,7 +179,7 @@
     { id: 'prot', tab: 'tabProt', items: [{ table: 'breakers' }, { cabinets: true }] },
     { id: 'checks', tab: 'tabChecks', items: [{ checks: true }] },
     { id: 'photos', tab: 'tabPhotos', items: [{ photoDoc: true }] },
-    { id: 'tests', tab: 'tabTests', items: [{ insulation: true }, { dc: true }] },
+    { id: 'tests', tab: 'tabTests', items: [{ insulation: true }, ...(P.template === 2 ? [] : [{ dc: true }])] /* template 2 (Gibel) has no DC string table */ },
     { id: 'equip', tab: 'tabEquip', items: [{ table: 'inverters' }, { table: 'routers' }, { table: 'counters' }, { table: 'loggers' }, { table: 'interprot' }, { head: 'comments' }, F('notes', { type: 'textarea', rows: 5, label: 'comments' })] }
   ];
   const label = it => tx(it.label || it.k);

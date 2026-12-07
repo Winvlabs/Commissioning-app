@@ -1,15 +1,15 @@
 {
-  "version": "6.5",
+  "version": "6.6",
   "date": "2026-12-07",
   "notes": {
     "nl": [
-      "Gibel France: inplantingsplan toegevoegd en projectgegevens (adres, klant, modules, vermogen) vooraf ingevuld"
+      "Gibel France: plan en projectgegevens ingevuld; DC-metingen per string verwijderd (zoals in het nieuwe sjabloon)"
     ],
     "fr": [
-      "Gibel France : plan d’implantation ajouté et données du projet (adresse, client, modules, puissance) pré-remplies"
+      "Gibel France : plan et données du projet pré-remplis ; mesures DC par string supprimées (comme dans le nouveau modèle)"
     ],
     "en": [
-      "Gibel France: layout plan added and project data (address, client, modules, power) pre-filled"
+      "Gibel France: layout plan and project data pre-filled; DC string measurements removed (as in the new template)"
     ]
   }
 }
