@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#272e3b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Commissioning – ISOCAB France – EDP Reports</title>
+<title>Metingen – ISOCAB France – EDP Reports</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
@@ -23,7 +23,7 @@
 <main>
   <nav class="tabs" id="tabs"></nav>
   <div id="panels"></div>
-  <p class="footer">EDP Reports v6.9 · Commissioning ISOCAB France</p>
+  <p class="footer">EDP Reports v7.0 · Metingen ISOCAB France</p>
 </main>
 <div class="actions">
   <button class="secondary" id="resetBtn" data-i18n="newReport">New</button>
@@ -37,9 +37,9 @@
 <script src="auth.js"></script>
 <script src="cloud.js"></script>
 <script src="pdf-engine.js"></script>
-<script>window.CR_PROJECT = { key: 'edp-isocab', project: 'ISOCAB France', plan: 'assets/isocab-plan.jpg', planLabel: 'planGeneric', instType: 'roof', template: 2,
+<script>window.CR_PROJECT = { key: 'edp-isocab', project: 'ISOCAB France', plan: 'assets/isocab-plan.jpg', planLabel: 'planGeneric', instType: 'roof', template: 2, measureOnly: true,
   /* from the calepinage Dome Solar F29214 – Entrepôt ISOCAB, ROOF-SOLAR PVC, final layout */
-  defaults: { client: 'ISOCAB', country: 'France', structType: 'ew', pDc: '612,5', mBrand: 'LONGi', mType: 'LR7-54HVH (490 Wp)', mPower: '490', mCount: '1250', dims: '1800 × 1134 × 30 mm', mTech: 'mono' },
+  defaults: { client: 'ISOCAB', country: 'France', structType: 'ew', pDc: '612,5', mBrand: 'LONGi', mType: 'LR7-54HVH (490 Wp)', mPower: '490', mCount: '1250', dims: '1800 × 1134 × 30 mm', mTech: 'mono', mInfo: '1250 × LONGi LR7-54HVH 490 Wp (612,5 kWp) – Dome Solar ROOF-SOLAR PVC, 2980 rails' },
   /* calepinage mentions 475 Wp; the modules will be 490 Wp: correct drafts that still have the old values */
   replace: { mPower: ['475', '490'], pDc: ['593,75', '612,5'], mType: ['LR7-54HVH', 'LR7-54HVH (490 Wp)'] },
   measure: {

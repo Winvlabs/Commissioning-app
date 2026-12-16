@@ -103,6 +103,10 @@
     string: ['String', 'String', 'String'], mppt: ['MPPT', 'MPPT', 'MPPT'], modPerString: ['Nº modules', 'Aantal modules', 'Nb modules'], vocM: ['Voc [V]', 'Voc [V]', 'Voc [V]'], iscM: ['Isc [A]', 'Isc [A]', 'Isc [A]'],
     riso: ['R insulation [MΩ]', 'R isolatie [MΩ]', 'R isolement [MΩ]'], addRow: ['+ Add', '+ Toevoegen', '+ Ajouter'], addInv: ['+ Inverter', '+ Omvormer', '+ Onduleur'], addString: ['+ String', '+ String', '+ String'],
     delRow: ['Remove', 'Verwijderen', 'Supprimer'],
+    titleMeas: ['MEASUREMENT REPORT', 'MEETRAPPORT', 'RAPPORT DE MESURES'], s1m: ['1. General data', '1. Algemene gegevens', '1. Données générales'],
+    s11m: ['Project and installation', 'Project en installatie', 'Projet et installation'], measBy: ['Measured by', 'Gemeten door', 'Mesuré par'], measDate: ['Date of measurement', 'Datum meting', 'Date de mesure'],
+    mInfo: ['Modules / structure', 'Modules / structuur', 'Modules / structure'],
+    measPdfTitle2: ['2. Measurements (ISO 2859-1)', '2. Metingen (ISO 2859-1)', '2. Mesures (ISO 2859-1)'],
     tabMeas: ['Measurements', 'Metingen', 'Mesures'], measTitle: ['Measurements with photos (ISO 2859-1)', 'Metingen met foto’s (ISO 2859-1)', 'Mesures avec photos (ISO 2859-1)'],
     measIntro: ['Per measuring point: type the measured value and take a photo with the tape measure. The sample size follows ISO 2859-1; the point stays red until enough measurements are made.', 'Per meetpunt: typ de gemeten waarde en neem een foto met de meetlat. De steekproef volgt ISO 2859-1; het punt blijft rood tot er genoeg metingen zijn.', 'Par point de mesure : tapez la valeur mesurée et prenez une photo avec le mètre. L’échantillon suit l’ISO 2859-1 ; le point reste rouge tant qu’il n’y a pas assez de mesures.'],
     measRef: ['Measuring rod (calepinage page 03) – all dimensions in mm', 'Meetlat / pige (calepinage blad 03) – alle maten in mm', 'Pige (calepinage page 03) – toutes les cotes en mm'],
@@ -203,7 +207,14 @@
     { id: 'photos', tab: 'tabPhotos', items: [{ photoDoc: true }] },
     { id: 'tests', tab: 'tabTests', items: [{ insulation: true }, ...(P.template === 2 ? [] : [{ dc: true }])] /* template 2 (Gibel) has no DC string table */ },
     { id: 'equip', tab: 'tabEquip', items: [{ table: 'inverters' }, { table: 'routers' }, { table: 'counters' }, { table: 'loggers' }, { table: 'interprot' }, { head: 'comments' }, F('notes', { type: 'textarea', rows: 5, label: 'comments' })] }
-  ];  if (P.measure) SECTIONS.splice(SECTIONS.findIndex(x => x.id === 'photos') + 1, 0, { id: 'meas', tab: 'tabMeas', items: [{ measure: true }] });
+  ];
+  if (P.measure) SECTIONS.splice(SECTIONS.findIndex(x => x.id === 'photos') + 1, 0, { id: 'meas', tab: 'tabMeas', items: [{ measure: true }] });
+  /* measurement-only report (ISOCAB): just the project data and the measurements */
+  if (P.measureOnly) {
+    SECTIONS.splice(0, SECTIONS.length,
+      { id: 'project', tab: 'tabProject', items: [{ overview: true }, { head: 's11m' }, F('client'), F('street'), F('city'), F('country'), F('date', { type: 'date', label: 'measDate' }), F('project', { req: true }), F('cm', { label: 'measBy' }), F('mInfo', { label: 'mInfo' }), F('notes', { type: 'textarea', rows: 3, label: 'comments' })] },
+      { id: 'meas', tab: 'tabMeas', items: [{ measure: true }] });
+  }
 
   const label = it => tx(it.label || it.k);
   /* ---------- editable lists (✏️): rename, remove or add items where they apply ---------- */
@@ -330,7 +341,7 @@
         <div class="photo-actions">${base || state.plan ? `<button type="button" class="btn compact" id="planEdit">${esc(tx('planEdit'))}</button>` : ''}
           ${PLAN ? '' : `<label class="btn secondary compact"><span>${esc(tx('planAdd'))}</span><input type="file" accept="image/*" id="planFile" hidden></label>`}
           ${state.plan && (PLAN || state.planBase) ? `<button type="button" class="btn secondary compact" id="planReset">${esc(tx('planReset'))}</button>` : ''}</div>
-        <h3 class="sv-head">${esc(tx('overview'))}</h3><div class="photo-actions"><button type="button" class="btn compact" id="mapBtn">${esc(tx('addMap'))}</button></div>${photoStrip(state.overview, 'overview')}</div>`; }
+        ${P.measureOnly ? '' : `<h3 class="sv-head">${esc(tx('overview'))}</h3><div class="photo-actions"><button type="button" class="btn compact" id="mapBtn">${esc(tx('addMap'))}</button></div>${photoStrip(state.overview, 'overview')}`}</div>`; }
     if (it.table) return tableHtml(it.table);
     if (it.cabinets) return `<h3 class="sv-head rx-check-head">${esc(tx('s251'))}${editBtn('cab')}</h3>${editing.has('cab') ? editRows('cab', state.cabinets) : state.cabinets.map((c, i) => `<div class="rx-row"><div class="rx-row-head"><strong>${esc(nameOf(c))}</strong></div><div class="rx-grid">
         ${[['cab', 'cabId'], ...(String(c.eq).startsWith('eq_inv') || c.eq === 'custom' ? [['prot', 'protType']] : []), ['brand', 'brand'], ['model', 'model'], ['maxI', 'maxI', 'decimal']].map(([k, lk, mode]) => `<label><span>${esc(tx(lk))}</span><input ${mode ? `inputmode="${mode}"` : ''} data-cab="${i}" data-k="${k}" value="${esc(c[k] || '')}"></label>`).join('')}
@@ -452,7 +463,7 @@
   /* ---------- PDF ---------- */
   const allImages = () => [...(state.meas ? state.meas.points.flatMap(p => p.entries.flatMap(e => e.photos)) : []), ...(state.plan ? [{ data: state.plan }] : []), ...(state.planBase ? [{ data: state.planBase }] : []), ...state.overview, ...Object.values(state.checks).flat().flatMap(c => c.photos), ...Object.values(state.photoDoc).flat()].map(p => p.data);
   function pdfBlob() {
-    const title = tx('title'), doc = new TinyPDF({ title: 'Commissioning Report' });
+    const title = tx(P.measureOnly ? 'titleMeas' : 'title'), doc = new TinyPDF({ title: 'Commissioning Report' });
     const C = { navy: '#272e3b', teal: '#14a9bb', ink: '#17212b', muted: '#5f6c78', line: '#d9e1e7', red: '#b42318', green: '#1f7a3d', head: '#173f4a' }, M = 15, W = 180;
     let y = 0;
     const page = () => { EDP.pdfHeader(doc, title + ' – ' + (val('project') || ''), logo); y = 34; };
@@ -492,14 +503,14 @@
     page();
     /* cover */
     doc.text(val('project') || '—', M, y + 4, 20, 'bold', C.navy); y += 12;
-    doc.text(tx('title'), M, y, 12, 'bold', C.teal); y += 6;
+    doc.text(title, M, y, 12, 'bold', C.teal); y += 6;
     if (val('date')) { doc.text(new Date(val('date')).toLocaleDateString(I18N.lang), M, y, 10, 'normal', C.muted); y += 6; }
     y += 2; const pl = state.plan || state.planBase || planData; if (pl) img(pl, 140, tx(P.planLabel || (PLAN ? 'plan' : 'planGeneric'))); state.overview.forEach(p => img(p.data, 150, p.caption));
     SECTIONS.forEach(sec => sec.items.forEach(it => {
       const s = Object.assign({}, state.v);
       if (it.show && !it.show(s)) return;
       if (it.overview) return;
-      if (it.head) { if (it.head === 's11') heading(tx('s1')); if (it.head === 's21') heading(tx('s2')); sub(tx(it.head)); return; }
+      if (it.head) { if (it.head === 's11' || it.head === 's11m') heading(tx(P.measureOnly ? 's1m' : 's1')); if (it.head === 's21') heading(tx('s2')); sub(tx(it.head)); return; }
       if (it.table) {
         const T = TABLES[it.table], rows = state[it.table]; if (!rows.length) return;
         if (it.table === 'breakers') sub(tx('s25'));
@@ -551,7 +562,7 @@
     }));
     /* measurements (ISO 2859-1) */
     if (P.measure && state.meas.points.length) {
-      heading(tx('measPdfTitle'));
+      heading(tx(P.measureOnly ? 'measPdfTitle2' : 'measPdfTitle'));
       doc.text(tx('measPdfLevel', { l: state.meas.level }), M, y, 8.5, 'normal', C.muted); y += 6;
       table([{ h: tx('measPoint'), w: 2.4 }, { h: tx('measNominal'), w: .9 }, { h: tx('measTol'), w: .6 }, { h: tx('measLot'), w: .8 }, { h: tx('measSampleH'), w: .7 }, { h: tx('measCount'), w: .7 }, { h: 'Min', w: .6 }, { h: 'Max', w: .6 }, { h: tx('measMean'), w: .7 }, { h: tx('measOut'), w: .7 }, { h: tx('measResult'), w: 1 }],
         state.meas.points.map(p => { const s = measStats(p); return [pName(p), `${p.nominal} ${p.unit}`, `± ${p.tol}`, String(lotOf(p)), String(s.need), String(s.n), s.n ? fmt(s.min) : '', s.n ? fmt(s.max) : '', s.n ? fmt(s.mean) : '', String(s.bad), s.bad ? tx('measResBad') : s.done ? tx('measResOk') : tx('measResOpen')]; }));
@@ -574,7 +585,7 @@
     EDP.pdfFooter(doc);
     return doc.output();
   }
-  const pdfName = () => EDP.safeName(`Commissioning_Report_${val('project') || P.project}_${(val('date') || today()).replace(/-/g, '')}.pdf`);
+  const pdfName = () => EDP.safeName(`${P.measureOnly ? 'Measurement_Report' : 'Commissioning_Report'}_${val('project') || P.project}_${(val('date') || today()).replace(/-/g, '')}.pdf`);
   const thumbs = new Map();
   function thumb(d) {
     if (thumbs.has(d)) return Promise.resolve(thumbs.get(d));

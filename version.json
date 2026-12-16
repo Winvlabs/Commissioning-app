@@ -1,15 +1,15 @@
 {
-  "version": "6.9",
+  "version": "7.0",
   "date": "2026-12-16",
   "notes": {
     "nl": [
-      "ISOCAB France: modules van 490 Wp – vermogen 612,5 kWp"
+      "ISOCAB France is nu een meetrapport: alleen projectgegevens, plan en de metingen met foto’s (ISO 2859-1)"
     ],
     "fr": [
-      "ISOCAB France : modules de 490 Wc – puissance 612,5 kWc"
+      "ISOCAB France devient un rapport de mesures : seulement données du projet, plan et mesures avec photos (ISO 2859-1)"
     ],
     "en": [
-      "ISOCAB France: 490 Wp modules – power 612.5 kWp"
+      "ISOCAB France is now a measurement report: only project data, plan and the measurements with photos (ISO 2859-1)"
     ]
   }
 }
