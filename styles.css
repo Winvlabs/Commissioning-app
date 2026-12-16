@@ -318,3 +318,29 @@ a.btn.secondary{background:#e3e8ed;color:var(--navy)}
 .rx-edititem .rx-rm{border:0;background:#fdecec;border-radius:9px;width:40px;height:40px;font-size:17px;flex:none}
 .rx-addli{align-self:flex-start}
 .rx-check-head{flex-wrap:wrap;gap:4px 12px}
+/* measurements (ISOCAB) */
+.rx-row.meas{border-left-width:1px}
+.rx-row.meas.done{border-color:#1f7a3d;background:#f3fbf6}
+.rx-row.meas.bad{border-color:#b42318;background:#fff6f5}
+.meas-nom{font-weight:800;color:var(--navy);white-space:nowrap}
+.meas-sample{display:inline-block;padding:5px 10px;border-radius:8px;background:#e6f6f8;color:#0b6b77;font-size:13px;font-weight:700}
+.meas-progress{font-size:13px;font-weight:800}
+.meas-progress.busy{color:#b42318}.meas-progress.ok{color:#1f7a3d}.meas-progress.bad{color:#b42318}
+.meas-add{display:flex;gap:6px;align-items:center}
+.meas-add .meas-val{flex:1;min-width:0;font-size:18px;font-weight:800}
+.meas-add .btn{min-width:44px;height:44px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;font-size:18px}
+.meas-list{display:flex;flex-direction:column;gap:6px}
+.meas-entry{display:grid;grid-template-columns:34px 46px 70px 46px 1fr 30px;gap:6px;align-items:center;padding:4px;border-radius:10px;background:#fff;border:1px solid var(--line)}
+.meas-entry.ok{border-color:#9fd5b0}.meas-entry.nok{border-color:#e7a29b;background:#fdecec}
+.meas-no{font-size:12px;font-weight:800;color:var(--muted)}
+.meas-thumb{width:46px;height:46px;object-fit:cover;border-radius:7px;cursor:pointer}
+.meas-thumb.none{display:flex;align-items:center;justify-content:center;background:#eef2f5;color:var(--muted)}
+.meas-entry input{padding:6px 6px;font-size:14px;min-height:34px}
+.meas-ev{font-weight:800}
+.meas-dev{font-size:12px;font-weight:800;color:var(--muted)}
+.meas-entry.nok .meas-dev{color:#b42318}
+.meas-del{border:0;background:none;color:#b42318;font-size:20px}
+.meas-all{background:none;border:0;color:#0b6b77;font-weight:800;font-size:13px;align-self:flex-start;padding:2px 0}
+.meas-edit{display:flex;flex-direction:column;gap:6px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+.meas-editlist{display:flex;flex-direction:column;gap:8px;padding:10px;border:2px dashed #14a9bb;border-radius:14px;background:#f4fbfc}
+.meas-editlist .rx-rm{border:0;background:#fdecec;border-radius:9px;width:40px;height:40px;font-size:17px;flex:none}

@@ -103,6 +103,24 @@
     string: ['String', 'String', 'String'], mppt: ['MPPT', 'MPPT', 'MPPT'], modPerString: ['Nº modules', 'Aantal modules', 'Nb modules'], vocM: ['Voc [V]', 'Voc [V]', 'Voc [V]'], iscM: ['Isc [A]', 'Isc [A]', 'Isc [A]'],
     riso: ['R insulation [MΩ]', 'R isolatie [MΩ]', 'R isolement [MΩ]'], addRow: ['+ Add', '+ Toevoegen', '+ Ajouter'], addInv: ['+ Inverter', '+ Omvormer', '+ Onduleur'], addString: ['+ String', '+ String', '+ String'],
     delRow: ['Remove', 'Verwijderen', 'Supprimer'],
+    tabMeas: ['Measurements', 'Metingen', 'Mesures'], measTitle: ['Measurements with photos (ISO 2859-1)', 'Metingen met foto’s (ISO 2859-1)', 'Mesures avec photos (ISO 2859-1)'],
+    measIntro: ['Per measuring point: type the measured value and take a photo with the tape measure. The sample size follows ISO 2859-1; the point stays red until enough measurements are made.', 'Per meetpunt: typ de gemeten waarde en neem een foto met de meetlat. De steekproef volgt ISO 2859-1; het punt blijft rood tot er genoeg metingen zijn.', 'Par point de mesure : tapez la valeur mesurée et prenez une photo avec le mètre. L’échantillon suit l’ISO 2859-1 ; le point reste rouge tant qu’il n’y a pas assez de mesures.'],
+    measRef: ['Measuring rod (calepinage page 03) – all dimensions in mm', 'Meetlat / pige (calepinage blad 03) – alle maten in mm', 'Pige (calepinage page 03) – toutes les cotes en mm'],
+    measLevel: ['ISO 2859-1 inspection level', 'Inspectieniveau ISO 2859-1', 'Niveau de contrôle ISO 2859-1'], measLevelN: ['Level {l}', 'Niveau {l}', 'Niveau {l}'],
+    measEditPoints: ['✏️ Edit measuring points', '✏️ Meetpunten bewerken', '✏️ Modifier les points'],
+    measNominal: ['Nominal', 'Nominaal', 'Nominal'], measTol: ['Tolerance ±', 'Tolerantie ±', 'Tolérance ±'], measUnit: ['Unit', 'Eenheid', 'Unité'], measLot: ['Lot', 'Lot', 'Lot'], measLotCustom: ['custom', 'eigen', 'personnalisé'],
+    measSample: ['Sample ISO 2859-1 (level {l}): {s} of {n} {lot}', 'Steekproef ISO 2859-1 (niveau {l}): {s} van {n} {lot}', 'Échantillon ISO 2859-1 (niveau {l}) : {s} sur {n} {lot}'],
+    measBusy: ['Measured: {c} of {s} – sample not reached yet', 'Gemeten: {c} van {s} – steekproef nog niet behaald', 'Mesuré : {c} sur {s} – échantillon pas encore atteint'],
+    measDone: ['✓ Measured: {c} of {s} – sample reached', '✓ Gemeten: {c} van {s} – steekproef behaald', '✓ Mesuré : {c} sur {s} – échantillon atteint'],
+    measBad: ['{b} out of tolerance', '{b} buiten tolerantie', '{b} hors tolérance'],
+    measValue: ['Measured value ({u})', 'Gemeten waarde ({u})', 'Valeur mesurée ({u})'], measValueH: ['Value ({u})', 'Waarde ({u})', 'Valeur ({u})'], measNoPhoto: ['Add without photo', 'Toevoegen zonder foto', 'Ajouter sans photo'],
+    measWhere: ['Location (row / column)', 'Plaats (rij / kolom)', 'Emplacement (rangée / colonne)'], measShowAll: ['Show all {n} measurements', 'Alle {n} metingen tonen', 'Afficher les {n} mesures'],
+    measPdfTitle: ['6. Measurements (ISO 2859-1)', '6. Metingen (ISO 2859-1)', '6. Mesures (ISO 2859-1)'], measPdfLevel: ['Sampling ISO 2859-1, general inspection level {l}, normal inspection', 'Steekproef ISO 2859-1, algemeen inspectieniveau {l}, normale keuring', 'Échantillonnage ISO 2859-1, niveau de contrôle général {l}, contrôle normal'],
+    measPdfPhotos: ['Measurement photos in the PDF', 'Foto’s van metingen in de PDF', 'Photos des mesures dans le PDF'],
+    measPh_all: ['All (small)', 'Alle (klein)', 'Toutes (petites)'], measPh_nok: ['Only out of tolerance', 'Alleen buiten tolerantie', 'Seulement hors tolérance'], measPh_none: ['None (table only)', 'Geen (alleen tabel)', 'Aucune (tableau seul)'],
+    measPoint: ['Measuring point', 'Meetpunt', 'Point de mesure'], measSampleH: ['Sample', 'Steekproef', 'Échantillon'], measCount: ['Measured', 'Gemeten', 'Mesuré'], measMean: ['Mean', 'Gemiddeld', 'Moyenne'],
+    measOut: ['Out of tol.', 'Buiten tol.', 'Hors tol.'], measResult: ['Result', 'Resultaat', 'Résultat'], measDev: ['Deviation', 'Afwijking', 'Écart'],
+    measResOk: ['OK', 'OK', 'OK'], measResBad: ['Not OK', 'Niet OK', 'Non OK'], measResOpen: ['Sample not reached', 'Steekproef niet behaald', 'Échantillon non atteint'],
     editList: ['✏️ Edit list', '✏️ Lijst bewerken', '✏️ Modifier la liste'], editDone: ['✓ Done', '✓ Klaar', '✓ Terminé'],
     addItem: ['+ Add item', '+ Item toevoegen', '+ Ajouter un élément'], newItem: ['New item', 'Nieuw item', 'Nouvel élément'],
     confirmDelData: ['This item already has data or photos. Remove it anyway?', 'Dit item heeft al gegevens of foto’s. Toch verwijderen?', 'Cet élément contient déjà des données ou photos. Supprimer quand même ?'], confirmDel: ['Remove this item?', 'Dit item verwijderen?', 'Supprimer cet élément ?'],
@@ -113,7 +131,7 @@
     o_mono: ['Monocrystalline', 'Monokristallijn', 'Monocristallin'], o_poly: ['Polycrystalline', 'Polykristallijn', 'Polycristallin'], o_thin: ['Thin film', 'Dunne film', 'Couche mince'],
     o_lv: ['LV', 'LS', 'BT'], o_mv: ['MV', 'MS', 'MT'], o_fuse: ['Fuse', 'Zekering', 'Fusible'], o_cb: ['Circuit breaker', 'Automaat', 'Disjoncteur'], o_other: ['Other', 'Andere', 'Autre']
   };
-  const tx = k => (L[k] ? (L[k][LI()] || L[k][0]) : t(k));
+  const tx = (k, v) => { const s = L[k] ? (L[k][LI()] || L[k][0]) : t(k, v); return v ? s.replace(/\{(\w+)\}/g, (m, a) => (a in v ? v[a] : m)) : s; };
 
   /* ---------- Checklists (3.1–3.9) ---------- */
   const CHECKS = [
@@ -158,7 +176,8 @@
     inverters: [{ id: `${tx('invId')} 1` }], routers: [{ id: 'Router', brand: 'Teltonika', model: 'RUT240' }],
     counters: [{ id: 'kWh counter 1' }, { id: 'kWh counter 2' }, { id: 'kWh counter 3' }], loggers: [{ id: 'Data logger' }], interprot: [{}],
     dc: [{ inv: `${tx('invId')} 1`, strings: [{ id: '1.1', mppt: '1' }, { id: '1.2', mppt: '1' }] }],
-    notes: ''
+    notes: '',
+    ...(P.measure ? { meas: { level: 'II', points: measPoints() } } : {})
   });
   const save = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => EDP.bigSave(KEY, state), 250); };
   const val = k => state.v[k] || '';
@@ -184,7 +203,8 @@
     { id: 'photos', tab: 'tabPhotos', items: [{ photoDoc: true }] },
     { id: 'tests', tab: 'tabTests', items: [{ insulation: true }, ...(P.template === 2 ? [] : [{ dc: true }])] /* template 2 (Gibel) has no DC string table */ },
     { id: 'equip', tab: 'tabEquip', items: [{ table: 'inverters' }, { table: 'routers' }, { table: 'counters' }, { table: 'loggers' }, { table: 'interprot' }, { head: 'comments' }, F('notes', { type: 'textarea', rows: 5, label: 'comments' })] }
-  ];
+  ];  if (P.measure) SECTIONS.splice(SECTIONS.findIndex(x => x.id === 'photos') + 1, 0, { id: 'meas', tab: 'tabMeas', items: [{ measure: true }] });
+
   const label = it => tx(it.label || it.k);
   /* ---------- editable lists (✏️): rename, remove or add items where they apply ---------- */
   const nameOf = o => o.label || tx(o.k || o.eq);
@@ -212,6 +232,95 @@
       <div class="rx-grid">${T.cols.map(([k, lk, mode]) => `<label><span>${esc(tx(lk))}</span><input ${mode ? `inputmode="${mode}"` : ''} data-t="${name}" data-i="${i}" data-k="${k}" value="${esc(r[k] || '')}"></label>`).join('')}</div></div>`).join('')}
       <button type="button" class="btn secondary compact rx-add" data-add="${name}">${esc(tx('addRow'))}</button></div>`;
   };
+  /* ---------- Measurements with photos (ISO 2859-1 sampling), when the project defines them (ISOCAB) ---------- */
+  /* ISO 2859-1 sample size code letters for general inspection levels I, II, III, and sample size per letter */
+  const ISO_LOTS = [[8, 'AAB'], [15, 'ABC'], [25, 'BCD'], [50, 'CDE'], [90, 'CEF'], [150, 'DFG'], [280, 'EGH'], [500, 'FHJ'], [1200, 'GJK'], [3200, 'HKL'], [10000, 'JLM'], [35000, 'KMN'], [150000, 'LNP'], [500000, 'MPQ'], [Infinity, 'NQR']];
+  const ISO_N = { A: 2, B: 3, C: 5, D: 8, E: 13, F: 20, G: 32, H: 50, J: 80, K: 125, L: 200, M: 315, N: 500, P: 800, Q: 1250, R: 2000 };
+  const isoSample = (lot, level) => { if (!lot) return 0; const row = ISO_LOTS.find(r => lot <= r[0]); return Math.min(lot, ISO_N[row[1]['I II III'.split(' ').indexOf(level)]] || 0); };
+  const M = P.measure || null;
+  const lotOf = p => typeof p.lot === 'number' ? p.lot : Number(p.lot) || (M && M.lots[p.lot] && M.lots[p.lot].n) || 0;
+  const lotName = p => (M && M.lots[p.lot]) ? (M.lots[p.lot].label[LI()] || M.lots[p.lot].label[0]) : tx('measLotCustom');
+  const pName = p => p.label || (p.cfg && M ? (M.points.find(c => c.id === p.cfg) || {}).label[LI()] : '') || '?';
+  const need = p => isoSample(lotOf(p), state.meas.level);
+  const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
+  const okOf = (p, e) => { const v = num(e.v); return v === null ? null : Math.abs(v - num(p.nominal)) <= Math.abs(num(p.tol) || 0) + 1e-9; };
+  const fmt = v => (Math.round(v * 10) / 10).toLocaleString(I18N.lang, { useGrouping: false, maximumFractionDigits: 1 });
+  function measStats(p) {
+    const vals = p.entries.map(e => num(e.v)).filter(v => v !== null), bad = p.entries.filter(e => okOf(p, e) === false).length, n = need(p);
+    return { n: vals.length, need: n, bad, min: vals.length ? Math.min(...vals) : null, max: vals.length ? Math.max(...vals) : null, mean: vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null, done: vals.length >= n && n > 0 };
+  }
+  const measPoints = () => M.points.map(c => ({ id: c.id, cfg: c.id, nominal: c.nominal, unit: c.unit || 'mm', tol: c.tol, lot: c.lot, entries: [] }));
+  let measEdit = false; const measOpen = {};
+  function measureHtml() {
+    const lv = state.meas.level;
+    const head = `<h3 class="sv-head rx-check-head">${esc(tx('measTitle'))}<button type="button" class="link" id="measEditBtn">${esc(measEdit ? tx('editDone') : tx('measEditPoints'))}</button></h3>
+      <p class="muted small">${esc(tx('measIntro'))}</p>
+      ${M.ref ? `<div class="schema-box" id="measRef"><img src="${M.ref}" alt="${esc(tx('measRef'))}"></div><p class="muted small">${esc(tx('measRef'))}</p>` : ''}
+      <div class="sv-field wide"><span class="sv-label">${esc(tx('measPdfPhotos'))}</span><div class="chips">${['all', 'nok', 'none'].map(o => `<button type="button" class="chip ${(state.meas.pdfPhotos || 'all') === o ? 'on' : ''}" data-pdfph="${o}">${esc(tx('measPh_' + o))}</button>`).join('')}</div></div>
+      <div class="sv-field wide"><span class="sv-label">${esc(tx('measLevel'))}</span><div class="chips">${['I', 'II', 'III'].map(l => `<button type="button" class="chip ${lv === l ? 'on' : ''}" data-level="${l}">${esc(tx('measLevelN', { l }))}</button>`).join('')}</div></div>`;
+    if (measEdit) return head + `<div class="meas-editlist">${state.meas.points.map((p, i) => `<div class="meas-edit"><div class="rx-edititem"><span class="rx-num">${i + 1}</span><input data-mp="${i}" data-k="label" value="${esc(pName(p))}"><button type="button" class="x rx-rm" data-mprm="${i}">🗑</button></div>
+        <div class="rx-grid small"><label><span>${esc(tx('measNominal'))}</span><input inputmode="decimal" data-mp="${i}" data-k="nominal" value="${esc(p.nominal)}"></label><label><span>${esc(tx('measTol'))}</span><input inputmode="decimal" data-mp="${i}" data-k="tol" value="${esc(p.tol)}"></label>
+        <label><span>${esc(tx('measUnit'))}</span><input data-mp="${i}" data-k="unit" value="${esc(p.unit)}"></label><label><span>${esc(tx('measLot'))}</span><select data-mp="${i}" data-k="lot">${Object.keys(M.lots).map(k => `<option value="${k}" ${p.lot === k ? 'selected' : ''}>${esc(M.lots[k].label[LI()])} (${M.lots[k].n})</option>`).join('')}</select></label></div></div>`).join('')}
+        <button type="button" class="btn secondary compact" id="mpAdd">${esc(tx('addItem'))}</button></div>`;
+    return head + state.meas.points.map((p, i) => {
+      const s = measStats(p), open = measOpen[p.id], list = open ? p.entries : p.entries.slice(-3), off = p.entries.length - list.length;
+      return `<div class="rx-row meas ${s.done ? (s.bad ? 'bad' : 'done') : ''}" data-meas="${i}">
+        <div class="rx-row-head"><strong>${i + 1}. ${esc(pName(p))}</strong><span class="meas-nom">${esc(p.nominal)} ${esc(p.unit)} ± ${esc(p.tol)}</span></div>
+        <div class="meas-sample">🔍 ${esc(tx('measSample', { s: s.need, n: lotOf(p), lot: lotName(p), l: lv }))}</div>
+        <div class="meas-progress ${s.done ? (s.bad ? 'bad' : 'ok') : 'busy'}">${esc(tx(s.done ? 'measDone' : 'measBusy', { c: s.n, s: s.need }))}${s.bad ? ' · ' + esc(tx('measBad', { b: s.bad })) : ''}${s.n ? ` · min ${fmt(s.min)} / max ${fmt(s.max)}` : ''}</div>
+        <div class="meas-add"><input inputmode="decimal" class="meas-val" placeholder="${esc(tx('measValue', { u: p.unit }))}" aria-label="${esc(tx('measValue', { u: p.unit }))}">
+          <label class="btn compact" title="${esc(t('photoTake'))}">📷<input type="file" accept="image/*" capture="environment" class="meas-cam" hidden></label>
+          <label class="btn secondary compact" title="${esc(t('photoDraw'))}">✏️<input type="file" accept="image/*" capture="environment" class="meas-draw" hidden></label>
+          <label class="btn secondary compact" title="${esc(t('photoGallery'))}">🖼️<input type="file" accept="image/*" class="meas-gal" hidden></label>
+          <button type="button" class="btn secondary compact meas-plus" title="${esc(tx('measNoPhoto'))}">＋</button></div>
+        ${off > 0 ? `<button type="button" class="link meas-all">${esc(tx('measShowAll', { n: p.entries.length }))}</button>` : ''}
+        <div class="meas-list">${list.map((e, k) => { const j = off + k, ok = okOf(p, e), d = num(e.v) === null ? null : num(e.v) - num(p.nominal);
+          return `<div class="meas-entry ${ok === false ? 'nok' : ok ? 'ok' : ''}" data-e="${j}"><span class="meas-no">#${j + 1}</span>
+            ${e.photos[0] ? `<img src="${e.photos[0].data}" alt="" class="meas-thumb">` : '<span class="meas-thumb none">—</span>'}
+            <input inputmode="decimal" class="meas-ev" value="${esc(e.v)}" aria-label="#${j + 1}"><span class="meas-dev">${d === null ? '' : (d > 0 ? '+' : '') + fmt(d)}</span>
+            <input class="meas-where" value="${esc(e.where || '')}" placeholder="${esc(tx('measWhere'))}"><button type="button" class="x meas-del" title="${esc(tx('delRow'))}">×</button></div>`; }).join('')}</div></div>`;
+    }).join('');
+  }
+  async function addMeas(p, photos, box) {
+    const inp = box.querySelector('.meas-val'); let v = inp.value.trim();
+    if (!v) { v = prompt(tx('measValue', { u: p.unit })) || ''; v = v.trim(); }
+    if (!v && !photos.length) return;
+    p.entries.push({ id: uid(), v, where: '', photos: photos.map(d => ({ data: d })) }); save(); rerender();
+    const nb = $(`[data-meas="${state.meas.points.indexOf(p)}"] .meas-val`); if (nb) nb.focus();
+  }
+  function bindMeasure() {
+    const eb = $('#measEditBtn'); if (!eb) return;
+    eb.onclick = () => { measEdit = !measEdit; rerender(); };
+    $$('[data-pdfph]').forEach(b => b.onclick = () => { state.meas.pdfPhotos = b.dataset.pdfph; save(); rerender(); });
+    $$('[data-level]').forEach(b => b.onclick = () => { state.meas.level = b.dataset.level; save(); rerender(); });
+    const rf = $('#measRef'); if (rf) rf.onclick = () => window.open(M.ref, '_blank');
+    $$('[data-mp]').forEach(el => el.oninput = el.onchange = () => { const p = state.meas.points[Number(el.dataset.mp)]; p[el.dataset.k] = el.dataset.k === 'lot' ? el.value : el.value; if (el.dataset.k === 'label') { p.label = el.value; } save(); });
+    $$('[data-mprm]').forEach(b => b.onclick = () => { const i = Number(b.dataset.mprm), p = state.meas.points[i]; if (p.entries.length && !confirm(tx('confirmDelData'))) return; state.meas.points.splice(i, 1); save(); rerender(); });
+    const ad = $('#mpAdd'); if (ad) ad.onclick = () => { state.meas.points.push({ id: 'u' + uid(), label: tx('newItem') + ' ' + (state.meas.points.length + 1), nominal: '', unit: 'mm', tol: '5', lot: Object.keys(M.lots)[0], entries: [] }); save(); rerender(); };
+    $$('.rx-row.meas').forEach(box => {
+      const p = state.meas.points[Number(box.dataset.meas)];
+      const pick = async (input, draw) => {
+        const f = [...input.files]; input.value = ''; if (!f.length) return;
+        const ph = await EDP.readPhotos(f); let data = ph.map(x => x.data);
+        if (draw && data[0]) { const d = await EDPTools.annotate(data[0], { tool: 'arrow' }); if (!d) return; data = [d]; }
+        addMeas(p, data, box);
+      };
+      box.querySelector('.meas-cam').onchange = e => pick(e.target, false);
+      box.querySelector('.meas-gal').onchange = e => pick(e.target, false);
+      box.querySelector('.meas-draw').onchange = e => pick(e.target, true);
+      box.querySelector('.meas-plus').onclick = () => addMeas(p, [], box);
+      box.querySelector('.meas-val').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addMeas(p, [], box); } };
+      const al = box.querySelector('.meas-all'); if (al) al.onclick = () => { measOpen[p.id] = true; rerender(); };
+      box.querySelectorAll('.meas-entry').forEach(row => {
+        const e = p.entries[Number(row.dataset.e)];
+        row.querySelector('.meas-ev').onchange = ev => { e.v = ev.target.value.trim(); save(); rerender(); };
+        row.querySelector('.meas-where').oninput = ev => { e.where = ev.target.value; save(); };
+        row.querySelector('.meas-del').onclick = () => { if (confirm(tx('confirmDel'))) { p.entries.splice(Number(row.dataset.e), 1); save(); rerender(); } };
+        const th = row.querySelector('img.meas-thumb'); if (th) th.onclick = () => EDP.editPhoto(e.photos[0].data, d => { e.photos[0].data = d; save(); rerender(); });
+      });
+    });
+  }
+
   function itemHtml(it) {
     const s = Object.assign({}, state.v);
     if (it.show && !it.show(s)) return '';
@@ -236,6 +345,7 @@
         <label><span>${esc(tx('testV'))}</span><input inputmode="numeric" data-ins="${i}" data-k="v" value="${esc(b.v || '')}"></label><label><span>${esc(tx('dur'))}</span><input inputmode="numeric" data-ins="${i}" data-k="d" value="${esc(b.d || '')}"></label></div>
         <div class="rx-res"><span class="muted small">${esc(tx('res'))}</span><div class="rx-res-grid">${CONDUCTORS.map(cn => `<label><span>${cn}</span><input inputmode="decimal" data-ins="${i}" data-r="${cn}" value="${esc(b.r[cn] || '')}"></label>`).join('')}</div></div></div>`).join('')}
         <button type="button" class="btn secondary compact" id="addIns">${esc(tx('addRow'))}</button>`;
+    if (it.measure) return measureHtml();
     if (it.dc) return `<h3 class="sv-head">${esc(tx('s42'))}</h3>${state.dc.map((inv, i) => `<div class="rx-row"><div class="rx-row-head"><input class="rx-inv-name" data-dc="${i}" value="${esc(inv.inv)}"><button type="button" class="link rx-del-inv" data-i="${i}">${esc(tx('delRow'))}</button></div>
         <div class="rx-strings">${inv.strings.map((s, j) => `<div class="rx-string"><div class="rx-string-id"><input data-dc="${i}" data-s="${j}" data-k="id" value="${esc(s.id)}" aria-label="${esc(tx('string'))}"><button type="button" class="x rx-del-str" data-dc="${i}" data-s="${j}">×</button></div>
           <div class="rx-grid small">${[['mppt', 'mppt', 'numeric'], ['n', 'modPerString', 'numeric'], ['voc', 'vocM', 'decimal'], ['isc', 'iscM', 'decimal'], ['orient', 'orient', 'decimal'], ['incl', 'incl', 'decimal'], ['riso', 'riso', 'decimal']].map(([k, lk, mode]) => `<label><span>${esc(tx(lk))}</span><input inputmode="${mode}" data-dc="${i}" data-s="${j}" data-k="${k}" value="${esc(s[k] || '')}"></label>`).join('')}</div></div>`).join('')}</div>
@@ -255,6 +365,7 @@
   }
   const rerender = () => keep(renderPanel);
   function bind() {
+    if (P.measure) bindMeasure();
     $$('.rx-edit').forEach(b => b.onclick = () => { const id = b.dataset.edit; editing.has(id) ? editing.delete(id) : editing.add(id); rerender(); });
     $$('.rx-editlist').forEach(box => {
       const id = box.dataset.list, list = listOf(id);
@@ -339,7 +450,7 @@
   }
 
   /* ---------- PDF ---------- */
-  const allImages = () => [...(state.plan ? [{ data: state.plan }] : []), ...(state.planBase ? [{ data: state.planBase }] : []), ...state.overview, ...Object.values(state.checks).flat().flatMap(c => c.photos), ...Object.values(state.photoDoc).flat()].map(p => p.data);
+  const allImages = () => [...(state.meas ? state.meas.points.flatMap(p => p.entries.flatMap(e => e.photos)) : []), ...(state.plan ? [{ data: state.plan }] : []), ...(state.planBase ? [{ data: state.planBase }] : []), ...state.overview, ...Object.values(state.checks).flat().flatMap(c => c.photos), ...Object.values(state.photoDoc).flat()].map(p => p.data);
   function pdfBlob() {
     const title = tx('title'), doc = new TinyPDF({ title: 'Commissioning Report' });
     const C = { navy: '#272e3b', teal: '#14a9bb', ink: '#17212b', muted: '#5f6c78', line: '#d9e1e7', red: '#b42318', green: '#1f7a3d', head: '#173f4a' }, M = 15, W = 180;
@@ -438,13 +549,42 @@
       }
       row(label(it), fieldValue(it));
     }));
+    /* measurements (ISO 2859-1) */
+    if (P.measure && state.meas.points.length) {
+      heading(tx('measPdfTitle'));
+      doc.text(tx('measPdfLevel', { l: state.meas.level }), M, y, 8.5, 'normal', C.muted); y += 6;
+      table([{ h: tx('measPoint'), w: 2.4 }, { h: tx('measNominal'), w: .9 }, { h: tx('measTol'), w: .6 }, { h: tx('measLot'), w: .8 }, { h: tx('measSampleH'), w: .7 }, { h: tx('measCount'), w: .7 }, { h: 'Min', w: .6 }, { h: 'Max', w: .6 }, { h: tx('measMean'), w: .7 }, { h: tx('measOut'), w: .7 }, { h: tx('measResult'), w: 1 }],
+        state.meas.points.map(p => { const s = measStats(p); return [pName(p), `${p.nominal} ${p.unit}`, `± ${p.tol}`, String(lotOf(p)), String(s.need), String(s.n), s.n ? fmt(s.min) : '', s.n ? fmt(s.max) : '', s.n ? fmt(s.mean) : '', String(s.bad), s.bad ? tx('measResBad') : s.done ? tx('measResOk') : tx('measResOpen')]; }));
+      state.meas.points.forEach((p, i) => {
+        if (!p.entries.length) return;
+        sub(`${i + 1}. ${pName(p)} – ${p.nominal} ${p.unit} ± ${p.tol}`);
+        table([{ h: '#', w: .4 }, { h: tx('measValueH', { u: p.unit }), w: 1 }, { h: tx('measDev'), w: .9 }, { h: tx('measResult'), w: .9 }, { h: tx('measWhere'), w: 3 }],
+          p.entries.map((e, j) => { const ok = okOf(p, e), d = num(e.v) === null ? '' : fmt(num(e.v) - num(p.nominal)); return [String(j + 1), e.v, d, ok === null ? '' : ok ? 'OK' : 'NOK', e.where || '']; }));
+        /* photo grid, 3 per row */
+        const pdfPh = state.meas.pdfPhotos || 'all'; const ph = pdfPh === 'none' ? [] : p.entries.filter(e => pdfPh === 'all' || okOf(p, e) === false).flatMap(e => { const j = p.entries.indexOf(e); return e.photos.map(x => ({ d: x.data, c: `#${j + 1} · ${e.v} ${p.unit}${okOf(p, e) === false ? ' · NOK' : ''}`, bad: okOf(p, e) === false })); });
+        const cw = 58, ch = 43, gap = 3;
+        for (let k = 0; k < ph.length; k += 3) {
+          ensure(ch + 9);
+          ph.slice(k, k + 3).forEach((x, n) => { const j = thumbs.get(x.d) || EDP.jpegSync(x.d); const xx = M + n * (cw + gap); if (j) { try { doc.addJpegFit(j, xx, y, cw, ch); } catch (er) {} } doc.text(x.c, xx, y + ch + 3.5, 7, 'bold', x.bad ? C.red : C.muted); });
+          y += ch + 8;
+        }
+        y += 2;
+      });
+    }
     EDP.pdfFooter(doc);
     return doc.output();
   }
   const pdfName = () => EDP.safeName(`Commissioning_Report_${val('project') || P.project}_${(val('date') || today()).replace(/-/g, '')}.pdf`);
+  const thumbs = new Map();
+  function thumb(d) {
+    if (thumbs.has(d)) return Promise.resolve(thumbs.get(d));
+    return new Promise(res => { const im = new Image(); im.onload = () => { const k = Math.min(1, 720 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); const j = c.toDataURL('image/jpeg', 0.6); thumbs.set(d, j); res(j); }; im.onerror = () => res(null); im.src = d; });
+  }
   async function makePdf() {
     if (!val('project').trim()) { toast(t('projectRequired'), 3500); active = 'project'; renderTabs(); renderPanel(); const f = $('#projectField'); if (f) { f.classList.add('invalid'); f.focus(); } return null; }
     await Promise.all(allImages().map(d => EDP.ensureJpeg(d)));
+    /* measurement photos go in the PDF as small thumbnails (there can be hundreds) */
+    if (P.measure && state.meas) await Promise.all(state.meas.points.flatMap(p => p.entries.flatMap(e => e.photos.map(x => thumb(x.data)))));
     try { return pdfBlob(); } catch (e) { console.error(e); toast(t('pdfFailed')); return null; }
   }
   $('#pdfBtn').onclick = async () => { const b = await makePdf(); if (b) EDP.download(b, pdfName()); };
@@ -459,6 +599,7 @@
   (async () => {
     const saved = await EDP.bigLoad(KEY);
     state = saved ? Object.assign(blank(), saved) : blank();
+    if (P.measure && !(state.meas && state.meas.points)) state.meas = { level: 'II', points: measPoints() };
     /* older drafts: photo subjects become an editable list */
     if (!saved || !saved.photoSubjects) state.photoSubjects = PHOTO_DOC.map(k => ({ id: k, k }));
     state.photoSubjects.forEach(o => { state.photoDoc[o.id] ??= []; });

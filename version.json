@@ -1,15 +1,15 @@
 {
-  "version": "6.7",
-  "date": "2026-12-07",
+  "version": "6.8",
+  "date": "2026-12-16",
   "notes": {
     "nl": [
-      "Commissioningrapporten (Rotarex, Gibel): ✏️ Lijst bewerken bij controles, fotodocumentatie en kastuitrusting – items hernoemen, verwijderen of toevoegen"
+      "Nieuw onder Projectrapporten: ISOCAB France – commissioningrapport met calepinage-plan en tabblad Metingen: per meetpunt (1040, 780, 368 …) waarde + foto, steekproef volgens ISO 2859-1, rood tot de steekproef behaald is"
     ],
     "fr": [
-      "Rapports de mise en service (Rotarex, Gibel) : ✏️ Modifier la liste pour contrôles, photos et équipement des armoires – renommer, supprimer ou ajouter"
+      "Nouveau dans Rapports de projet : ISOCAB France – rapport de mise en service avec plan de calepinage et onglet Mesures : valeur + photo par point (1040, 780, 368 …), échantillon selon ISO 2859-1, rouge tant qu’il n’est pas atteint"
     ],
     "en": [
-      "Commissioning reports (Rotarex, Gibel): ✏️ Edit list for checks, photo documentation and cabinet equipment – rename, remove or add items"
+      "New under Project Reports: ISOCAB France – commissioning report with calepinage plan and Measurements tab: value + photo per measuring point (1040, 780, 368 …), sample per ISO 2859-1, red until the sample is reached"
     ]
   }
 }

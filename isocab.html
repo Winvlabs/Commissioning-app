@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#272e3b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Commissioning – ISOCAB France – EDP Reports</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="app">
+  <a class="icon" href="index.html#projects" data-i18n-title="back">←</a>
+  <img class="logo" src="assets/edp-logo.jpg" alt="EDP">
+  <div class="titles"><strong>ISOCAB France</strong><small id="saveStatus" data-i18n="ready">Ready</small></div>
+  <div id="langSwitch" class="lang-switch"></div>
+  <button id="installBtn" class="icon" data-i18n-title="install">↓</button>
+</header>
+<main>
+  <nav class="tabs" id="tabs"></nav>
+  <div id="panels"></div>
+  <p class="footer">EDP Reports v6.8 · Commissioning ISOCAB France</p>
+</main>
+<div class="actions">
+  <button class="secondary" id="resetBtn" data-i18n="newReport">New</button>
+  <button class="secondary" id="pdfBtn" data-i18n="downloadPdf">Download PDF</button>
+  <button class="primary" id="shareBtn" data-i18n="sendPdf">Send PDF ↗</button>
+</div>
+<div id="toast"></div>
+<script src="i18n.js"></script>
+<script src="common.js"></script>
+<script src="tools.js"></script>
+<script src="auth.js"></script>
+<script src="cloud.js"></script>
+<script src="pdf-engine.js"></script>
+<script>window.CR_PROJECT = { key: 'edp-isocab', project: 'ISOCAB France', plan: 'assets/isocab-plan.jpg', planLabel: 'planGeneric', instType: 'roof', template: 2,
+  /* from the calepinage Dome Solar F29214 – Entrepôt ISOCAB, ROOF-SOLAR PVC, final layout */
+  defaults: { client: 'ISOCAB', country: 'France', structType: 'ew', pDc: '593,75', mBrand: 'LONGi', mType: 'LR7-54HVH', mPower: '475', mCount: '1250', dims: '1800 × 1134 × 30 mm', mTech: 'mono' },
+  measure: {
+    ref: 'assets/isocab-rod.jpg',
+    lots: { modules: { n: 1250, label: ['modules', 'modules', 'modules'] }, rails: { n: 2980, label: ['rails', 'rails', 'rails'] } },
+    /* measuring rod (pige) – nominal values in mm; tolerances are a proposal and can be changed in the app */
+    points: [
+      { id: 'm1', lot: 'rails', nominal: '1040', tol: '10', label: ['Rail to rail under one module', 'Rail tot rail onder één module', 'Rail à rail sous un module'] },
+      { id: 'm2', lot: 'rails', nominal: '780', tol: '10', label: ['Rail to rail between two modules', 'Rail tot rail tussen twee modules', 'Rail à rail entre deux modules'] },
+      { id: 'm3', lot: 'rails', nominal: '368', tol: '10', label: ['Module edge to first rail', 'Rand module tot eerste rail', 'Bord du module au premier rail'] },
+      { id: 'm4', lot: 'rails', nominal: '543', tol: '10', label: ['Rail row spacing (543)', 'Afstand tussen railrijen (543)', 'Entraxe des rangées de rails (543)'] },
+      { id: 'm5', lot: 'rails', nominal: '600', tol: '5', label: ['Rail length ROOF SOLAR 600', 'Raillengte ROOF SOLAR 600', 'Longueur rail ROOF SOLAR 600'] },
+      { id: 'm6', lot: 'modules', nominal: '45', tol: '5', label: ['Gap between modules (columns)', 'Tussenruimte tussen modules (kolommen)', 'Écart entre modules (colonnes)'] },
+      { id: 'm7', lot: 'modules', nominal: '9', tol: '3', label: ['Gap between module rows', 'Tussenruimte tussen modulerijen', 'Écart entre rangées de modules'] },
+      { id: 'm8', lot: 'modules', nominal: '11', tol: '1', unit: '°', label: ['Module inclination (east/west)', 'Helling modules (oost/west)', 'Inclinaison des modules (est/ouest)'] }
+    ]
+  } };</script>
+<script src="rotarex.js"></script>
+</body>
+</html>
