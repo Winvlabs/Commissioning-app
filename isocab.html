@@ -23,7 +23,7 @@
 <main>
   <nav class="tabs" id="tabs"></nav>
   <div id="panels"></div>
-  <p class="footer">EDP Reports v6.8 · Commissioning ISOCAB France</p>
+  <p class="footer">EDP Reports v6.9 · Commissioning ISOCAB France</p>
 </main>
 <div class="actions">
   <button class="secondary" id="resetBtn" data-i18n="newReport">New</button>
@@ -39,7 +39,9 @@
 <script src="pdf-engine.js"></script>
 <script>window.CR_PROJECT = { key: 'edp-isocab', project: 'ISOCAB France', plan: 'assets/isocab-plan.jpg', planLabel: 'planGeneric', instType: 'roof', template: 2,
   /* from the calepinage Dome Solar F29214 – Entrepôt ISOCAB, ROOF-SOLAR PVC, final layout */
-  defaults: { client: 'ISOCAB', country: 'France', structType: 'ew', pDc: '593,75', mBrand: 'LONGi', mType: 'LR7-54HVH', mPower: '475', mCount: '1250', dims: '1800 × 1134 × 30 mm', mTech: 'mono' },
+  defaults: { client: 'ISOCAB', country: 'France', structType: 'ew', pDc: '612,5', mBrand: 'LONGi', mType: 'LR7-54HVH (490 Wp)', mPower: '490', mCount: '1250', dims: '1800 × 1134 × 30 mm', mTech: 'mono' },
+  /* calepinage mentions 475 Wp; the modules will be 490 Wp: correct drafts that still have the old values */
+  replace: { mPower: ['475', '490'], pDc: ['593,75', '612,5'], mType: ['LR7-54HVH', 'LR7-54HVH (490 Wp)'] },
   measure: {
     ref: 'assets/isocab-rod.jpg',
     lots: { modules: { n: 1250, label: ['modules', 'modules', 'modules'] }, rails: { n: 2980, label: ['rails', 'rails', 'rails'] } },

@@ -1,15 +1,15 @@
 {
-  "version": "6.8",
+  "version": "6.9",
   "date": "2026-12-16",
   "notes": {
     "nl": [
-      "Nieuw onder Projectrapporten: ISOCAB France – commissioningrapport met calepinage-plan en tabblad Metingen: per meetpunt (1040, 780, 368 …) waarde + foto, steekproef volgens ISO 2859-1, rood tot de steekproef behaald is"
+      "ISOCAB France: modules van 490 Wp – vermogen 612,5 kWp"
     ],
     "fr": [
-      "Nouveau dans Rapports de projet : ISOCAB France – rapport de mise en service avec plan de calepinage et onglet Mesures : valeur + photo par point (1040, 780, 368 …), échantillon selon ISO 2859-1, rouge tant qu’il n’est pas atteint"
+      "ISOCAB France : modules de 490 Wc – puissance 612,5 kWc"
     ],
     "en": [
-      "New under Project Reports: ISOCAB France – commissioning report with calepinage plan and Measurements tab: value + photo per measuring point (1040, 780, 368 …), sample per ISO 2859-1, red until the sample is reached"
+      "ISOCAB France: 490 Wp modules – power 612.5 kWp"
     ]
   }
 }

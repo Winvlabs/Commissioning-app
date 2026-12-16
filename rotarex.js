@@ -605,6 +605,7 @@
     state.photoSubjects.forEach(o => { state.photoDoc[o.id] ??= []; });
     /* project data from the layout plan: fill in what is still empty */
     Object.entries(P.defaults || {}).forEach(([k, v]) => { if (!(state.v[k] || '').trim()) state.v[k] = v; });
+    Object.entries(P.replace || {}).forEach(([k, [from, to]]) => { if ((state.v[k] || '').trim() === from) state.v[k] = to; });
     renderAll();
     /* same report on computer and phone */
     if (window.EDPCloud) EDPCloud.watch(KEY, { get: () => state, apply: d => { state = Object.assign(blank(), d); EDP.bigSave(KEY, state); renderAll(); } });
