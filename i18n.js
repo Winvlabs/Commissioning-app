@@ -19,6 +19,7 @@
     tileRotarexSub: ['Commissioning report – ground-mounted PV', 'Commissioningrapport – grondopstelling', 'Rapport de mise en service – centrale au sol'],
     tileGibelSub: ['Commissioning report', 'Commissioningrapport', 'Rapport de mise en service'],
     tileIsocabSub: ['Measurement report – dimensions with photos (ISO 2859-1)', 'Meetrapport – afmetingen met foto’s (ISO 2859-1)', 'Rapport de mesures – dimensions avec photos (ISO 2859-1)'],
+    tileToolboxSub: ['Toolbox meeting – briefing + signatures on the phone', 'Toolboxmeeting – briefing + handtekeningen op de gsm', 'Toolbox – briefing + signatures sur le téléphone'],
     tileSurveyTitle: ['Site Survey Report', 'Site Survey-rapport', 'Rapport de visite de site'],
     tileSurveySub: ['Site visit, overview map, roof and AC design input', 'Plaatsbezoek, overzichtskaart, dak en input AC-ontwerp', 'Visite, plan d’ensemble, toiture et données conception AC'],
     tileSpaqueSub: ['Parts, checklist, photo overview and PDF', 'Onderdelen, checklist, foto-overzicht en PDF', 'Composants, check-list, aperçu photos et PDF'],

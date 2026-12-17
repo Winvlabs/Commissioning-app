@@ -222,6 +222,7 @@
     $('#signOutBtn').onclick = async () => { if (confirm(t('confirmSignOut'))) { await EDPAuth.signOut(); location.reload(); } };
     $('#dashTile').classList.toggle('hidden', !(me.role === 'supervisor' || me.role === 'admin'));
     $('#setTile').classList.toggle('hidden', me.role !== 'admin');
+    $('#tbTile').classList.toggle('hidden', !(Array.isArray(me.features) && me.features.includes('toolbox')));
   }
 
   /* Events */

@@ -1,15 +1,15 @@
 {
-  "version": "7.0",
-  "date": "2026-12-16",
+  "version": "7.1",
+  "date": "2026-12-17",
   "notes": {
     "nl": [
-      "ISOCAB France is nu een meetrapport: alleen projectgegevens, plan en de metingen met foto’s (ISO 2859-1)"
+      "Nieuw: Toolbox (alleen voor jouw account) – briefing tonen en iedereen laten handtekenen met de vinger op de gsm, daarna PDF met alle handtekeningen"
     ],
     "fr": [
-      "ISOCAB France devient un rapport de mesures : seulement données du projet, plan et mesures avec photos (ISO 2859-1)"
+      "Nouveau : Toolbox (uniquement pour votre compte) – briefing et signature au doigt sur le téléphone, puis PDF avec toutes les signatures"
     ],
     "en": [
-      "ISOCAB France is now a measurement report: only project data, plan and the measurements with photos (ISO 2859-1)"
+      "New: Toolbox (your account only) – show the briefing and let everyone sign with a finger on the phone, then a PDF with all signatures"
     ]
   }
 }

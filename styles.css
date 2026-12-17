@@ -344,3 +344,29 @@ a.btn.secondary{background:#e3e8ed;color:var(--navy)}
 .meas-edit{display:flex;flex-direction:column;gap:6px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
 .meas-editlist{display:flex;flex-direction:column;gap:8px;padding:10px;border:2px dashed #14a9bb;border-radius:14px;background:#f4fbfc}
 .meas-editlist .rx-rm{border:0;background:#fdecec;border-radius:9px;width:40px;height:40px;font-size:17px;flex:none}
+
+/* Toolbox */
+.tb-sel{margin-bottom:10px}
+.tb-row{display:flex;gap:8px;flex-wrap:wrap}
+.tb-row>button{flex:1}
+.secondary.danger{color:var(--nok)}
+.tb-count{font-size:13px;background:#e4f6f1;color:#0b6b4f;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle}
+.tb-signbtn{font-size:19px;min-height:58px;margin:4px 0 12px;width:100%}
+.tb-list{display:flex;flex-direction:column;gap:8px}
+.tb-att{display:grid;grid-template-columns:28px 1fr 120px 30px;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff}
+.tb-nr{font-weight:800;color:var(--muted);text-align:center}
+.tb-who{display:flex;flex-direction:column;min-width:0}.tb-who strong{color:var(--navy);overflow-wrap:anywhere}.tb-who small{color:var(--muted)}
+.tb-att img{width:120px;height:44px;object-fit:contain;background:#fff}
+.tb-x{background:none;border:0;color:var(--nok);font-size:18px;font-weight:800}
+.tb-points{margin:0 0 12px;padding-left:22px;line-height:1.5;font-size:16px}.tb-points li{margin-bottom:6px}
+.tb-plan{width:100%;border:1px solid var(--line);border-radius:12px;margin-top:8px}
+label.tb-check{flex-direction:row;align-items:center;gap:8px}.tb-check input{width:auto}
+.tb-card{width:min(640px,100%)}
+.tb-confirm{color:var(--muted)}
+.tb-pad{position:relative;height:min(42vh,260px);border:2px dashed #9fb0bd;border-radius:14px;background:#fff;touch-action:none}
+.tb-pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.tb-pad span{position:absolute;left:0;right:0;bottom:34%;text-align:center;color:#b5c1ca;pointer-events:none;font-weight:700}
+.tb-pad.inked span{display:none}
+.tb-pad::after{content:'';position:absolute;left:8%;right:8%;bottom:28%;border-bottom:1px solid #d5dde3;pointer-events:none}
+@media(max-width:600px){.tb-att{grid-template-columns:22px 1fr 96px 26px}.tb-att img{width:96px}}
+.tb-actions{grid-template-columns:1fr 1.3fr}

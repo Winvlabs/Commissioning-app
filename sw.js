@@ -1,8 +1,8 @@
 /* EDP Reports service worker.
    On every release: raise VERSION here, in common.js and in version.json (see README). */
-const VERSION = '7.0';
+const VERSION = '7.1';
 const CACHE = 'edp-reports-v' + VERSION;
-const ASSETS = ['./', './index.html', './spaque.html', './styles.css', './i18n.js', './common.js', './pdf-engine.js', './app.js', './spaque.js', './auth.js', './cloud.js', './dashboard.html', './dashboard.js', './settings.html', './settings.js', './survey.html', './survey.js', './rotarex.html', './rotarex.js', './gibel.html', './isocab.html', './tools.js', './manifest.webmanifest',
+const ASSETS = ['./', './index.html', './spaque.html', './styles.css', './i18n.js', './common.js', './pdf-engine.js', './app.js', './spaque.js', './auth.js', './cloud.js', './dashboard.html', './dashboard.js', './settings.html', './settings.js', './survey.html', './survey.js', './rotarex.html', './rotarex.js', './gibel.html', './isocab.html', './toolbox.html', './toolbox.js', './assets/toolbox-spaque-plan.jpg', './assets/toolbox-spaque-zone6.jpg', './tools.js', './manifest.webmanifest',
   './assets/edp-logo.jpg', './assets/icon-192.png', './assets/icon-512.png', './assets/tech-ref.jpg',
   './assets/ref-1.jpg', './assets/ref-2.jpg', './assets/ref-3.jpg', './assets/ref-4.jpg',
   './assets/survey-ac-schema.jpg', './assets/spaque-zone1.jpg', './assets/spaque-zone2.jpg', './assets/spaque-zone3.jpg', './assets/spaque-zone6.jpg', './assets/spaque-gs-parts.jpg', './assets/rotarex-plan.jpg', './assets/gibel-plan.jpg', './assets/isocab-plan.jpg', './assets/isocab-rod.jpg', './assets/survey-gutter.png', './assets/survey-roof-ridge.png', './assets/survey-roof-hip.png', './assets/survey-roof-shed.png', './assets/survey-trapezoid.png'];
