@@ -1,15 +1,15 @@
 {
-  "version": "7.1",
+  "version": "7.2",
   "date": "2026-12-17",
   "notes": {
     "nl": [
-      "Nieuw: Toolbox (alleen voor jouw account) – briefing tonen en iedereen laten handtekenen met de vinger op de gsm, daarna PDF met alle handtekeningen"
+      "Toolbox SPAQUE: graafdiepte max. 40 cm, zone 6 max. 90 cm (HS-kabels: eerst bespreken)"
     ],
     "fr": [
-      "Nouveau : Toolbox (uniquement pour votre compte) – briefing et signature au doigt sur le téléphone, puis PDF avec toutes les signatures"
+      "Toolbox SPAQUE : profondeur max. 40 cm, zone 6 max. 90 cm (câbles HT : à discuter d’abord)"
     ],
     "en": [
-      "New: Toolbox (your account only) – show the briefing and let everyone sign with a finger on the phone, then a PDF with all signatures"
+      "Toolbox SPAQUE: digging depth max. 40 cm, zone 6 max. 90 cm (HV cables: discuss first)"
     ]
   }
 }

@@ -29,8 +29,8 @@
   const SPAQUE_POINTS = [
     'Personal protective equipment is mandatory (helmet, safety shoes, high-visibility vest).',
     'Trenching with excavators: watch out for overhead HV lines – keep a safe distance (min. 4,5 m) with boom and bucket, lower the boom when driving, use a spotter.',
-    'Do NOT dig too deep – the geotextile must be protected. Geotextile visible? Stop and inform the project manager.',
-    'Only in zone 6 (bottom of the site) deeper digging is allowed, BUT there are HV cables in the ground there.',
+    'Digging depth max. 40 cm – the geotextile must be protected. Geotextile visible? Stop and inform the project manager.',
+    'Only in zone 6 (bottom of the site) deeper digging is allowed: max. 90 cm, BUT there are HV cables in the ground there.',
     'Zone 6: first discuss with the project manager, locate and mark the HV cables – only then start digging.',
     'Nobody in the swing radius of the excavator; mark and close off open trenches.',
     'Before starting always do an LMRA. ED supervision required near HV cables.'
@@ -178,6 +178,7 @@
     if (!allowed) { $('#tbMain').innerHTML = `<section class="card"><p>${esc(tx('noAccess'))}</p><a class="btn secondary" href="index.html">←</a></section>`; $('.actions').classList.add('hidden'); return; }
     state = await EDP.bigLoad(KEY);
     if (!state || !Array.isArray(state.sessions)) { state = blank(); state.cur = state.sessions[1].id; save(); }
+    else { let ch = false; state.sessions.forEach(x => { if (x.points && x.points.includes('Do NOT dig too deep – the geotextile')) { x.points = SPAQUE_POINTS; ch = true; } }); if (ch) save(); }
     render();
     if (window.EDPCloud) EDPCloud.watch(KEY, { get: () => state, apply: d => { if (d && Array.isArray(d.sessions)) { const c = state && state.cur; state = d; if (c && d.sessions.some(x => x.id === c)) state.cur = c; EDP.bigSave(KEY, state); render(); } } });
   });
